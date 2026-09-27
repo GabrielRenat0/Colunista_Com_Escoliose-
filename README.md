@@ -40,12 +40,15 @@ createdb sports_blog
 
 # Rodar migrations
 cd server && npm run migrate
+
+# Criar/conferir o usuário admin e os posts de exemplo
+npm run seed
 ```
 
 ### 4. Configurar variáveis de ambiente
 ```bash
-cp server/.env.example server/.env
-# Edite server/.env com suas credenciais
+# O backend lê server/.env e também usa o .env.local da raiz como fallback.
+# Para usar o banco Neon, mantenha DATABASE_URL no .env.local ou adicione-a ao server/.env.
 ```
 
 ### 5. Rodar o projeto

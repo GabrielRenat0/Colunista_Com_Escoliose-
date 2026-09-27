@@ -1,4 +1,4 @@
-require('dotenv').config();
+require('./env');
 const pool = require('./db');
 
 async function migrate() {

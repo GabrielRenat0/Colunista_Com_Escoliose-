@@ -1,4 +1,4 @@
-require('dotenv').config();
+require('./env');
 const bcrypt = require('bcryptjs');
 const pool = require('./db');
 
@@ -8,17 +8,27 @@ async function seed() {
     console.log('🌱 Populando banco de dados...');
 
     // ── Usuário admin ────────────────────────────────────────
+    const adminEmail = 'admin@sportsblog.com';
     const hashedPassword = await bcrypt.hash('admin123', 10);
     const userResult = await client.query(`
       INSERT INTO users (name, email, password, role)
       VALUES ($1, $2, $3, $4)
-      ON CONFLICT (email) DO NOTHING
+      ON CONFLICT (email) DO UPDATE SET role = EXCLUDED.role
       RETURNING id;
-    `, ['Admin', 'admin@sportsblog.com', hashedPassword, 'admin']);
+    `, ['Admin', adminEmail, hashedPassword, 'admin']);
 
     const authorId = userResult.rows[0]?.id;
     if (!authorId) {
-      console.log('ℹ️  Usuário admin já existe, pulando posts de seed.');
+      throw new Error('Não foi possível criar ou localizar o usuário admin.');
+    }
+
+    // Não duplica os posts quando o seed é executado novamente.
+    const existingPosts = await client.query(
+      'SELECT 1 FROM posts WHERE author_id = $1 LIMIT 1',
+      [authorId]
+    );
+    if (existingPosts.rows.length > 0) {
+      console.log('ℹ️  Usuário admin conferido e posts já existem.');
       return;
     }
 
