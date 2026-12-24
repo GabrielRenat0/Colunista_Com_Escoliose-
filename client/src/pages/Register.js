@@ -34,7 +34,7 @@ export default function Register() {
     <div style={styles.wrapper}>
       <div style={styles.card}>
         <h1 style={styles.title}>⚡ Cadastro</h1>
-        <p style={styles.sub}>Crie sua conta para publicar no Sports Blog</p>
+        <p style={styles.sub}>Crie sua conta no Colunista com Escoliose</p>
 
         {error && <div className="alert alert-error">{error}</div>}
 
