@@ -1,10 +1,16 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import SlowNotice from '../components/SlowNotice';
+import usePageTitle from '../hooks/usePageTitle';
+import { redirectTarget } from '../utils/redirect';
+import styles from './Auth.module.css';
 
 export default function Login() {
+  usePageTitle('Entrar');
   const { login } = useAuth();
   const navigate  = useNavigate();
+  const location  = useLocation();
   const [form, setForm]     = useState({ email: '', password: '' });
   const [error, setError]   = useState('');
   const [loading, setLoading] = useState(false);
@@ -19,7 +25,7 @@ export default function Login() {
     setLoading(true);
     try {
       await login(form.email, form.password);
-      navigate('/');
+      navigate(redirectTarget(location), { replace: true });
     } catch (err) {
       setError(err.response?.data?.error || 'Erro ao fazer login. Tente novamente.');
     } finally {
@@ -28,19 +34,21 @@ export default function Login() {
   }
 
   return (
-    <div style={styles.wrapper}>
-      <div style={styles.card}>
-        <h1 style={styles.title}>⚡ Entrar</h1>
-        <p style={styles.sub}>Acesse sua conta para publicar e gerenciar posts</p>
+    <div className={styles.wrapper}>
+      <div className={styles.card}>
+        <h1 className={styles.title}>⚡ Entrar</h1>
+        <p className={styles.sub}>Acesse sua conta para publicar e gerenciar posts</p>
 
-        {error && <div className="alert alert-error">{error}</div>}
+        {error && <div className="alert alert-error" role="alert">{error}</div>}
 
-        <form onSubmit={handleSubmit} style={styles.form}>
+        <form onSubmit={handleSubmit} className={styles.form}>
           <div className="form-group">
-            <label>E-mail</label>
+            <label htmlFor="login-email">E-mail</label>
             <input
+              id="login-email"
               type="email"
               name="email"
+              autoComplete="email"
               placeholder="seu@email.com"
               value={form.email}
               onChange={handleChange}
@@ -48,54 +56,31 @@ export default function Login() {
             />
           </div>
           <div className="form-group">
-            <label>Senha</label>
+            <label htmlFor="login-password">Senha</label>
             <input
+              id="login-password"
               type="password"
               name="password"
+              autoComplete="current-password"
               placeholder="••••••••"
               value={form.password}
               onChange={handleChange}
               required
             />
           </div>
-          <button
-            type="submit"
-            className="btn btn-primary"
-            disabled={loading}
-            style={{ width: '100%', justifyContent: 'center', padding: '0.85rem' }}
-          >
-            {loading ? 'Entrando...' : 'Entrar'}
-          </button>
+          <div>
+            <button type="submit" className={`btn btn-primary ${styles.submit}`} disabled={loading}>
+              {loading ? 'Entrando...' : 'Entrar'}
+            </button>
+            <SlowNotice active={loading} />
+          </div>
         </form>
 
-        <p style={styles.footer}>
-          Não tem conta? <Link to="/register" style={{ color: 'var(--accent)' }}>Cadastre-se</Link>
+        <p className={styles.footer}>
+          {/* Leva junto a página de origem, para o cadastro também voltar para ela */}
+          Não tem conta? <Link to="/register" state={location.state}>Cadastre-se</Link>
         </p>
       </div>
     </div>
   );
 }
-
-const styles = {
-  wrapper: {
-    display: 'flex', justifyContent: 'center', alignItems: 'center',
-    minHeight: 'calc(100vh - 4.5rem)', padding: '2rem',
-  },
-  card: {
-    background: 'var(--card)',
-    border: '1px solid var(--border)',
-    borderRadius: '16px',
-    padding: '2.5rem',
-    width: '100%',
-    maxWidth: '420px',
-  },
-  title: {
-    fontFamily: 'var(--font-display)',
-    fontSize: '2.5rem',
-    letterSpacing: '0.05em',
-    marginBottom: '0.5rem',
-  },
-  sub: { color: 'var(--muted)', fontSize: '0.9rem', marginBottom: '1.75rem' },
-  form: { display: 'flex', flexDirection: 'column', gap: '1.1rem' },
-  footer: { textAlign: 'center', marginTop: '1.5rem', color: 'var(--muted)', fontSize: '0.9rem' },
-};

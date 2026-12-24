@@ -1,0 +1,9 @@
+.notice {
+  max-width: 30rem;
+  margin: 0.75rem auto 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.empty { margin: 0; }

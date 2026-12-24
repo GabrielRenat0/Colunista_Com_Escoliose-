@@ -1,0 +1,23 @@
+.form { display: flex; flex-direction: column; gap: 1.25rem; }
+
+.hint {
+  display: block;
+  margin-top: 0.4rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.preview {
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+}
+
+/* Mais alto que o textarea padrão (.form-group textarea) */
+.form .content { min-height: 220px; }
+
+.actions { display: flex; gap: 1rem; }
+
+.submit { flex: 1; justify-content: center; }

@@ -7,11 +7,14 @@ Blog esportivo fullstack com React, Node.js/Express e PostgreSQL.
 ```
 sports-blog/
 ├── client/          # Front-end React
+│   ├── public/           # index.html, ícones, manifest.json e robots.txt
 │   └── src/
-│       ├── components/   # Componentes reutilizáveis
-│       ├── pages/        # Páginas (Home, Login, NewPost)
+│       ├── components/   # Componentes reutilizáveis (estilos em CSS Modules)
+│       ├── pages/        # Páginas (Home, post, login, cadastro, novo post, edição, 404)
+│       ├── hooks/        # Categorias, post e título da página
 │       ├── context/      # AuthContext (JWT)
-│       └── services/     # Chamadas à API
+│       ├── services/     # Chamadas à API
+│       └── utils/        # Funções auxiliares
 ├── server/          # Back-end Node.js/Express
 │   ├── migrations/       # Mudanças no banco, em SQL (node-pg-migrate)
 │   └── src/
