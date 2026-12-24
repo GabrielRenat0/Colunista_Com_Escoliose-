@@ -1,11 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import PostCard from '../components/PostCard';
 import { postsService } from '../services/api';
-import { CATEGORIES } from '../constants/categories';
-
-const FILTERS = ['Todos', ...CATEGORIES];
+import useCategories from '../hooks/useCategories';
 
 export default function Home() {
+  // Sem as categorias (carregando ou erro), o filtro mostra só "Todos".
+  const { categories } = useCategories();
+  const filters = ['Todos', ...(categories || []).map((c) => c.name)];
+
   const [posts, setPosts]           = useState([]);
   const [loading, setLoading]       = useState(true);
   const [error, setError]           = useState('');
@@ -49,7 +51,7 @@ export default function Home() {
 
       {/* Filtro de categorias */}
       <div style={styles.categories}>
-        {FILTERS.map(cat => (
+        {filters.map(cat => (
           <button
             key={cat}
             onClick={() => handleCategory(cat)}

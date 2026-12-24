@@ -1,45 +1,55 @@
+// Aplica as migrations de server/migrations com o node-pg-migrate.
+//   npm run migrate        aplica todas as pendentes, numa transação só
+//   npm run migrate:down   desfaz a última aplicada
 require('./env');
-const pool = require('./db');
+const path = require('path');
+const { Client } = require('pg');
+const { connectionConfig, describeTarget } = require('./dbConfig');
+
+const MIGRATIONS_DIR = path.resolve(__dirname, '../../migrations');
+
+// Mostra o andamento sem despejar o SQL de cada migration no terminal.
+const logger = {
+  debug() {},
+  info: (message) => console.log(message),
+  warn: (message) => console.warn(message),
+  error: (message) => console.error(message),
+};
 
 async function migrate() {
-  const client = await pool.connect();
+  const direction = process.argv[2] === 'down' ? 'down' : 'up';
+  const config = connectionConfig({ direct: true });
+  console.log(`🗄️  Banco: ${describeTarget(config)}`);
+
+  // O node-pg-migrate só é publicado como módulo ES, daí o import().
+  const { runner } = await import('node-pg-migrate');
+
+  const client = new Client(config);
+  await client.connect();
   try {
-    console.log('⏳ Rodando migrations...');
+    const migrations = await runner({
+      dbClient: client,
+      dir: MIGRATIONS_DIR,
+      migrationsTable: 'pgmigrations',
+      direction,
+      count: direction === 'down' ? 1 : Infinity,
+      singleTransaction: true, // se uma falhar, nenhuma fica aplicada pela metade
+      checkOrder: true,
+      logger,
+    });
 
-    // ── Tabela: users ────────────────────────────────────────
-    await client.query(`
-      CREATE TABLE IF NOT EXISTS users (
-        id         SERIAL PRIMARY KEY,
-        name       VARCHAR(100)        NOT NULL,
-        email      VARCHAR(150) UNIQUE NOT NULL,
-        password   VARCHAR(255)        NOT NULL,
-        role       VARCHAR(20)         NOT NULL DEFAULT 'user',
-        created_at TIMESTAMP           NOT NULL DEFAULT NOW()
-      );
-    `);
-
-    // ── Tabela: posts ────────────────────────────────────────
-    await client.query(`
-      CREATE TABLE IF NOT EXISTS posts (
-        id         SERIAL PRIMARY KEY,
-        title      VARCHAR(255)  NOT NULL,
-        content    TEXT          NOT NULL,
-        category   VARCHAR(100)  NOT NULL DEFAULT 'Geral',
-        image_url  VARCHAR(500),
-        author_id  INTEGER       NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-        created_at TIMESTAMP     NOT NULL DEFAULT NOW(),
-        updated_at TIMESTAMP     NOT NULL DEFAULT NOW()
-      );
-    `);
-
-    console.log('✅ Migrations concluídas!');
-  } catch (err) {
-    console.error('❌ Erro nas migrations:', err.message);
-    throw err;
+    if (migrations.length === 0) {
+      console.log('✅ Nada a fazer: o banco já está em dia.');
+    } else {
+      const verb = direction === 'up' ? 'aplicada(s)' : 'desfeita(s)';
+      console.log(`✅ ${migrations.length} migration(s) ${verb}.`);
+    }
   } finally {
-    client.release();
-    await pool.end();
+    await client.end();
   }
 }
 
-migrate().catch(() => process.exit(1));
+migrate().catch((err) => {
+  console.error('❌ Erro nas migrations:', err.message);
+  process.exit(1);
+});

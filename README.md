@@ -13,6 +13,7 @@ sports-blog/
 │       ├── context/      # AuthContext (JWT)
 │       └── services/     # Chamadas à API
 ├── server/          # Back-end Node.js/Express
+│   ├── migrations/       # Mudanças no banco, em SQL (node-pg-migrate)
 │   └── src/
 │       ├── routes/       # Rotas da API
 │       ├── controllers/  # Lógica das rotas
@@ -25,7 +26,7 @@ sports-blog/
 ## 🚀 Como rodar localmente
 
 ### 1. Pré-requisitos
-- Node.js 18+
+- Node.js 20.11+ (exigido pelo node-pg-migrate)
 - PostgreSQL 14+
 
 ### 2. Instalar dependências
@@ -55,13 +56,24 @@ TRUST_PROXY=1                      # proxies na frente da API; define o IP usado
 # Criar banco no PostgreSQL (só se usar Postgres local em vez do Neon)
 createdb sports_blog
 
-# Rodar migrations
+# Aplicar as migrations pendentes (pasta server/migrations).
+# No Neon, usa a DATABASE_URL_UNPOOLED; sem ela, a DATABASE_URL sem o "-pooler".
 cd server && npm run migrate
 
 # Criar/conferir o usuário admin (ADMIN_*) e os posts de exemplo.
 # O seed não roda com NODE_ENV=production.
 npm run seed
 ```
+
+#### Mudanças no banco
+Toda mudança no schema vira um arquivo SQL novo em `server/migrations`, com uma seção `-- Up Migration` (aplicar) e outra `-- Down Migration` (desfazer):
+```bash
+cd server
+npm run migrate:create -- nome-da-mudanca   # cria o arquivo
+npm run migrate                             # aplica as pendentes, numa transação só
+npm run migrate:down                        # desfaz a última (a inicial não pode ser desfeita)
+```
+Não edite uma migration que já rodou em produção: crie outra. O comando sempre mostra em qual banco vai rodar; confira antes.
 
 ### 5. Rodar o projeto
 ```bash

@@ -60,4 +60,10 @@ export const postsService = {
     api.delete(`/posts/${id}`),
 };
 
+// ── Categorias ────────────────────────────────────────────────
+export const categoriesService = {
+  getAll: () =>
+    api.get('/categories'),
+};
+
 export default api;

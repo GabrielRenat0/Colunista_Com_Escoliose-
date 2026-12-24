@@ -1,9 +1,10 @@
-// Limites alinhados com as colunas do banco (ver config/migrate.js).
+// Limites alinhados com as colunas do banco (ver server/migrations).
 // Validar aqui evita que um valor grande demais vire erro 500 do Postgres.
 const LIMITS = {
   name: 100,            // users.name     VARCHAR(100)
   email: 150,           // users.email    VARCHAR(150)
   title: 255,           // posts.title    VARCHAR(255)
+  category: 100,        // posts.category VARCHAR(100)
   imageUrl: 500,        // posts.image_url VARCHAR(500)
   passwordMin: 8,
   passwordMaxBytes: 72, // o bcrypt ignora tudo depois de 72 bytes
@@ -51,4 +52,15 @@ function titleError(title) {
   return null;
 }
 
-module.exports = { LIMITS, nameError, emailError, passwordError, imageUrlError, titleError };
+// Só confere o formato. Se a categoria existe, quem confere é o banco
+// (chave estrangeira para a tabela categories).
+function categoryError(category) {
+  if (typeof category !== 'string' || !category || category.length > LIMITS.category) {
+    return 'Categoria inválida';
+  }
+  return null;
+}
+
+module.exports = {
+  LIMITS, nameError, emailError, passwordError, imageUrlError, titleError, categoryError,
+};

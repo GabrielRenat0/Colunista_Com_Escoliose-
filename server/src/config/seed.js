@@ -3,7 +3,7 @@ const bcrypt = require('bcryptjs');
 
 // ── Credenciais do admin vêm do ambiente, nunca do código ────
 const adminName     = process.env.ADMIN_NAME?.trim() || 'Admin';
-const adminEmail    = process.env.ADMIN_EMAIL?.trim();
+const adminEmail    = process.env.ADMIN_EMAIL?.trim().toLowerCase(); // como o cadastro grava
 const adminPassword = process.env.ADMIN_PASSWORD;
 
 if (process.env.NODE_ENV === 'production') {
@@ -27,12 +27,13 @@ async function seed() {
     console.log('🌱 Populando banco de dados...');
 
     // ── Usuário admin ────────────────────────────────────────
-    // Se o e-mail já existe, só garante o papel admin: a senha atual é mantida.
+    // Se o e-mail já existe (sem diferenciar maiúsculas, pelo índice
+    // users_email_lower_key), só garante o papel admin: a senha atual é mantida.
     const hashedPassword = await bcrypt.hash(adminPassword, 10);
     const userResult = await client.query(`
       INSERT INTO users (name, email, password, role)
       VALUES ($1, $2, $3, 'admin')
-      ON CONFLICT (email) DO UPDATE SET role = EXCLUDED.role
+      ON CONFLICT ((lower(email))) DO UPDATE SET role = EXCLUDED.role
       RETURNING id, (xmax = 0) AS inserted;
     `, [adminName, adminEmail, hashedPassword]);
 
