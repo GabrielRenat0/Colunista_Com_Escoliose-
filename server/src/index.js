@@ -17,6 +17,7 @@ const helmet = require('helmet');
 const pool = require('./config/db');
 const authRoutes = require('./routes/auth');
 const postRoutes = require('./routes/posts');
+const categoryRoutes = require('./routes/categories');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -48,6 +49,7 @@ app.use(express.json());
 // ─── Rotas ───────────────────────────────────────────────────
 app.use('/api/auth', authRoutes);
 app.use('/api/posts', postRoutes);
+app.use('/api/categories', categoryRoutes);
 
 // ─── Saúde ───────────────────────────────────────────────────
 // /api/ping só diz que o processo está de pé, sem tocar no banco

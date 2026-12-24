@@ -1,13 +1,21 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { postsService } from '../services/api';
-import { CATEGORIES } from '../constants/categories';
+import useCategories from '../hooks/useCategories';
+
+// Se a API não devolver as categorias, ainda dá para publicar em "Geral".
+const FALLBACK_CATEGORIES = [{ name: 'Geral', slug: 'geral' }];
 
 export default function NewPost() {
   const navigate = useNavigate();
+  const { categories, error: categoriesError } = useCategories();
+  const options = categoriesError ? FALLBACK_CATEGORIES : (categories || []);
+
+  // category vazio = a primeira da lista (Futebol), escolhida quando ela chegar.
   const [form, setForm] = useState({
-    title: '', content: '', category: 'Futebol', image_url: ''
+    title: '', content: '', category: '', image_url: ''
   });
+  const selectedCategory = form.category || options[0]?.name || '';
   const [error, setError]     = useState('');
   const [success, setSuccess] = useState('');
   const [loading, setLoading] = useState(false);
@@ -21,7 +29,7 @@ export default function NewPost() {
     setError('');
     setLoading(true);
     try {
-      const { data } = await postsService.create(form);
+      const { data } = await postsService.create({ ...form, category: selectedCategory });
       setSuccess('Post publicado com sucesso!');
       setTimeout(() => navigate(`/posts/${data.id}`), 1200);
     } catch (err) {
@@ -51,9 +59,18 @@ export default function NewPost() {
 
         <div className="form-group">
           <label>Categoria</label>
-          <select name="category" value={form.category} onChange={handleChange}>
-            {CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
+          <select
+            name="category" value={selectedCategory} onChange={handleChange}
+            disabled={options.length === 0}
+          >
+            {options.length === 0 && <option value="">Carregando...</option>}
+            {options.map(c => <option key={c.slug} value={c.name}>{c.name}</option>)}
           </select>
+          {categoriesError && (
+            <small style={styles.hint}>
+              Não foi possível carregar as categorias. O post será publicado em "Geral".
+            </small>
+          )}
         </div>
 
         <div className="form-group">
@@ -111,6 +128,7 @@ const styles = {
     marginBottom: '0.4rem',
   },
   sub: { color: 'var(--muted)', marginBottom: '2rem' },
+  hint: { color: 'var(--muted)', fontSize: '0.85rem', marginTop: '0.4rem', display: 'block' },
   form: { display: 'flex', flexDirection: 'column', gap: '1.25rem' },
   preview: {
     width: '100%', height: '200px', objectFit: 'cover',

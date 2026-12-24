@@ -1,10 +1,15 @@
 const pool = require('../config/db');
-const { CATEGORIES } = require('../constants/categories');
-const { titleError, imageUrlError } = require('../utils/validation');
+const { titleError, imageUrlError, categoryError } = require('../utils/validation');
 
 const DEFAULT_LIMIT = 10;
 const MAX_LIMIT = 50;
 const MAX_INT = 2147483647; // limite da coluna INTEGER do Postgres
+const EXCERPT_LENGTH = 300; // a listagem só precisa do começo do texto (o card mostra 160)
+
+// A categoria não existe na tabela categories (violou a chave estrangeira).
+function isUnknownCategory(err) {
+  return err.code === '23503' && err.constraint === 'posts_category_fkey';
+}
 
 // Inteiro positivo dentro do limite do Postgres; null se inválido.
 function toPositiveInt(value) {
@@ -34,7 +39,8 @@ async function getPosts(req, res) {
   try {
     // Uma ida só ao banco: o total vem junto com as linhas (COUNT(*) OVER()).
     let query = `
-      SELECT p.id, p.title, p.content, p.category, p.image_url, p.created_at,
+      SELECT p.id, p.title, LEFT(p.content, ${EXCERPT_LENGTH}) AS excerpt,
+             p.category, p.image_url, p.created_at,
              u.id AS author_id, u.name AS author_name,
              COUNT(*) OVER() AS total_count
       FROM posts p
@@ -47,7 +53,8 @@ async function getPosts(req, res) {
       params.push(category);
     }
 
-    query += ` ORDER BY p.created_at DESC LIMIT $${params.length + 1} OFFSET $${params.length + 2}`;
+    // O id desempata posts com a mesma data, para a paginação ser estável.
+    query += ` ORDER BY p.created_at DESC, p.id DESC LIMIT $${params.length + 1} OFFSET $${params.length + 2}`;
     params.push(limit, offset);
 
     const { rows } = await pool.query(query, params);
@@ -108,10 +115,7 @@ async function createPost(req, res) {
   if (typeof title !== 'string' || !title || typeof content !== 'string' || !content) {
     return res.status(400).json({ error: 'Título e conteúdo são obrigatórios' });
   }
-  if (!CATEGORIES.includes(category)) {
-    return res.status(400).json({ error: 'Categoria inválida' });
-  }
-  const invalid = titleError(title) || imageUrlError(image_url);
+  const invalid = titleError(title) || categoryError(category) || imageUrlError(image_url);
   if (invalid) {
     return res.status(400).json({ error: invalid });
   }
@@ -125,6 +129,9 @@ async function createPost(req, res) {
 
     res.status(201).json(result.rows[0]);
   } catch (err) {
+    if (isUnknownCategory(err)) {
+      return res.status(400).json({ error: 'Categoria inválida' });
+    }
     console.error(err);
     res.status(500).json({ error: 'Erro ao criar post' });
   }
@@ -161,26 +168,28 @@ async function updatePost(req, res) {
         || typeof next.content !== 'string' || !next.content) {
       return res.status(400).json({ error: 'Título e conteúdo não podem ficar vazios' });
     }
-    if (body.category !== undefined && !CATEGORIES.includes(next.category)) {
-      return res.status(400).json({ error: 'Categoria inválida' });
-    }
     // Só valida o que foi enviado: um post antigo, salvo antes destas regras,
     // continua editável.
     const invalid = (body.title !== undefined && titleError(next.title))
+      || (body.category !== undefined && categoryError(next.category))
       || (body.image_url !== undefined && imageUrlError(next.image_url));
     if (invalid) {
       return res.status(400).json({ error: invalid });
     }
 
+    // O updated_at é atualizado pelo trigger posts_set_updated_at.
     const result = await pool.query(`
       UPDATE posts
-      SET title = $1, content = $2, category = $3, image_url = $4, updated_at = NOW()
+      SET title = $1, content = $2, category = $3, image_url = $4
       WHERE id = $5
       RETURNING *
     `, [next.title, next.content, next.category, next.image_url, id]);
 
     res.json(result.rows[0]);
   } catch (err) {
+    if (isUnknownCategory(err)) {
+      return res.status(400).json({ error: 'Categoria inválida' });
+    }
     console.error(err);
     res.status(500).json({ error: 'Erro ao atualizar post' });
   }

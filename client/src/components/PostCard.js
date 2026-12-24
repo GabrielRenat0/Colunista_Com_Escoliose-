@@ -8,6 +8,10 @@ function formatDate(dateString) {
 }
 
 export default function PostCard({ post }) {
+  // A listagem manda só o começo do texto (excerpt). O content fica como
+  // reserva para uma API antiga, que ainda manda o texto inteiro.
+  const text = post.excerpt ?? post.content ?? '';
+
   return (
     <article style={styles.card}>
       {post.image_url && (
@@ -33,9 +37,7 @@ export default function PostCard({ post }) {
           </Link>
         </h2>
         <p style={styles.excerpt}>
-          {post.content.length > 160
-            ? post.content.slice(0, 160) + '...'
-            : post.content}
+          {text.length > 160 ? text.slice(0, 160) + '...' : text}
         </p>
         <div style={styles.footer}>
           <span style={styles.author}>por {post.author_name}</span>
