@@ -1,45 +1,67 @@
 const pool = require('../config/db');
+const { CATEGORIES } = require('../constants/categories');
+
+const DEFAULT_LIMIT = 10;
+const MAX_LIMIT = 50;
+const MAX_INT = 2147483647; // limite da coluna INTEGER do Postgres
+
+// Inteiro positivo dentro do limite do Postgres; null se inválido.
+function toPositiveInt(value) {
+  const n = Number(value);
+  return Number.isInteger(n) && n > 0 && n <= MAX_INT ? n : null;
+}
+
+// Tira espaços das strings; outros tipos passam como estão.
+function clean(value) {
+  return typeof value === 'string' ? value.trim() : value;
+}
+
+async function countPosts(category) {
+  const result = category
+    ? await pool.query('SELECT COUNT(*) FROM posts WHERE category = $1', [category])
+    : await pool.query('SELECT COUNT(*) FROM posts');
+  return Number(result.rows[0].count);
+}
 
 // ── GET /api/posts ────────────────────────────────────────────
 async function getPosts(req, res) {
-  const { category, page = 1, limit = 10 } = req.query;
-  const offset = (page - 1) * limit;
+  const page     = toPositiveInt(req.query.page) || 1;
+  const limit    = Math.min(toPositiveInt(req.query.limit) || DEFAULT_LIMIT, MAX_LIMIT);
+  const offset   = (page - 1) * limit;
+  const category = typeof req.query.category === 'string' ? req.query.category : null;
 
   try {
+    // Uma ida só ao banco: o total vem junto com as linhas (COUNT(*) OVER()).
     let query = `
       SELECT p.id, p.title, p.content, p.category, p.image_url, p.created_at,
-             u.id AS author_id, u.name AS author_name
+             u.id AS author_id, u.name AS author_name,
+             COUNT(*) OVER() AS total_count
       FROM posts p
       JOIN users u ON p.author_id = u.id
     `;
     const params = [];
 
     if (category) {
-      query += ` WHERE p.category = $1`;
+      query += ' WHERE p.category = $1';
       params.push(category);
     }
 
     query += ` ORDER BY p.created_at DESC LIMIT $${params.length + 1} OFFSET $${params.length + 2}`;
     params.push(limit, offset);
 
-    const result = await pool.query(query, params);
+    const { rows } = await pool.query(query, params);
 
-    // Contar total
-    let countQuery = 'SELECT COUNT(*) FROM posts';
-    const countParams = [];
-    if (category) {
-      countQuery += ' WHERE category = $1';
-      countParams.push(category);
-    }
-    const countResult = await pool.query(countQuery, countParams);
-    const total = parseInt(countResult.rows[0].count);
+    // Página além do fim não traz linhas, então o total precisa de uma contagem à parte.
+    let total;
+    if (rows.length > 0) total = Number(rows[0].total_count);
+    else total = page > 1 ? await countPosts(category) : 0;
 
     res.json({
-      posts: result.rows,
+      posts: rows.map(({ total_count, ...post }) => post),
       pagination: {
         total,
-        page: parseInt(page),
-        limit: parseInt(limit),
+        page,
+        limit,
         totalPages: Math.ceil(total / limit),
       },
     });
@@ -51,7 +73,11 @@ async function getPosts(req, res) {
 
 // ── GET /api/posts/:id ────────────────────────────────────────
 async function getPostById(req, res) {
-  const { id } = req.params;
+  const id = toPositiveInt(req.params.id);
+  if (!id) {
+    return res.status(404).json({ error: 'Post não encontrado' });
+  }
+
   try {
     const result = await pool.query(`
       SELECT p.id, p.title, p.content, p.category, p.image_url, p.created_at, p.updated_at,
@@ -66,16 +92,23 @@ async function getPostById(req, res) {
     }
     res.json(result.rows[0]);
   } catch (err) {
+    console.error(err);
     res.status(500).json({ error: 'Erro ao buscar post' });
   }
 }
 
 // ── POST /api/posts ───────────────────────────────────────────
 async function createPost(req, res) {
-  const { title, content, category, image_url } = req.body;
+  const title     = clean(req.body.title);
+  const content   = clean(req.body.content);
+  const category  = clean(req.body.category) || 'Geral';
+  const image_url = clean(req.body.image_url) || null;
 
   if (!title || !content) {
     return res.status(400).json({ error: 'Título e conteúdo são obrigatórios' });
+  }
+  if (!CATEGORIES.includes(category)) {
+    return res.status(400).json({ error: 'Categoria inválida' });
   }
 
   try {
@@ -83,7 +116,7 @@ async function createPost(req, res) {
       INSERT INTO posts (title, content, category, image_url, author_id)
       VALUES ($1, $2, $3, $4, $5)
       RETURNING *
-    `, [title, content, category || 'Geral', image_url || null, req.user.id]);
+    `, [title, content, category, image_url, req.user.id]);
 
     res.status(201).json(result.rows[0]);
   } catch (err) {
@@ -93,43 +126,62 @@ async function createPost(req, res) {
 }
 
 // ── PUT /api/posts/:id ────────────────────────────────────────
+// Só altera os campos enviados. image_url vazio ou null remove a imagem.
 async function updatePost(req, res) {
-  const { id } = req.params;
-  const { title, content, category, image_url } = req.body;
+  const id = toPositiveInt(req.params.id);
+  if (!id) {
+    return res.status(404).json({ error: 'Post não encontrado' });
+  }
+  const body = req.body || {};
 
   try {
     // Verificar se o post existe e pertence ao usuário
     const existing = await pool.query('SELECT * FROM posts WHERE id = $1', [id]);
-    if (!existing.rows[0]) {
+    const post = existing.rows[0];
+    if (!post) {
       return res.status(404).json({ error: 'Post não encontrado' });
     }
-    if (existing.rows[0].author_id !== req.user.id && req.user.role !== 'admin') {
+    if (post.author_id !== req.user.id && req.user.role !== 'admin') {
       return res.status(403).json({ error: 'Sem permissão para editar este post' });
+    }
+
+    const next = {
+      title:     body.title     !== undefined ? clean(body.title)               : post.title,
+      content:   body.content   !== undefined ? clean(body.content)             : post.content,
+      category:  body.category  !== undefined ? clean(body.category)            : post.category,
+      image_url: body.image_url !== undefined ? (clean(body.image_url) || null) : post.image_url,
+    };
+
+    if (!next.title || !next.content) {
+      return res.status(400).json({ error: 'Título e conteúdo não podem ficar vazios' });
+    }
+    if (body.category !== undefined && !CATEGORIES.includes(next.category)) {
+      return res.status(400).json({ error: 'Categoria inválida' });
     }
 
     const result = await pool.query(`
       UPDATE posts
-      SET title = COALESCE($1, title),
-          content = COALESCE($2, content),
-          category = COALESCE($3, category),
-          image_url = COALESCE($4, image_url),
-          updated_at = NOW()
+      SET title = $1, content = $2, category = $3, image_url = $4, updated_at = NOW()
       WHERE id = $5
       RETURNING *
-    `, [title, content, category, image_url, id]);
+    `, [next.title, next.content, next.category, next.image_url, id]);
 
     res.json(result.rows[0]);
   } catch (err) {
+    console.error(err);
     res.status(500).json({ error: 'Erro ao atualizar post' });
   }
 }
 
 // ── DELETE /api/posts/:id ─────────────────────────────────────
 async function deletePost(req, res) {
-  const { id } = req.params;
+  const id = toPositiveInt(req.params.id);
+  if (!id) {
+    return res.status(404).json({ error: 'Post não encontrado' });
+  }
 
   try {
-    const existing = await pool.query('SELECT * FROM posts WHERE id = $1', [id]);
+    const existing = await pool.query('SELECT author_id FROM posts WHERE id = $1', [id]);
     if (!existing.rows[0]) {
       return res.status(404).json({ error: 'Post não encontrado' });
     }
@@ -140,6 +192,7 @@ async function deletePost(req, res) {
     await pool.query('DELETE FROM posts WHERE id = $1', [id]);
     res.json({ message: 'Post deletado com sucesso' });
   } catch (err) {
+    console.error(err);
     res.status(500).json({ error: 'Erro ao deletar post' });
   }
 }

@@ -1,4 +1,15 @@
 require('./config/env');
+
+// ─── Variáveis obrigatórias: falha já na subida, não no primeiro login ───
+const missingEnv = ['JWT_SECRET'].filter((key) => !process.env[key]);
+if (!process.env.DATABASE_URL && !process.env.DB_HOST) {
+  missingEnv.push('DATABASE_URL (ou DB_HOST)');
+}
+if (missingEnv.length > 0) {
+  console.error(`❌ Variáveis de ambiente faltando: ${missingEnv.join(', ')}`);
+  process.exit(1);
+}
+
 const express = require('express');
 const cors = require('cors');
 
@@ -21,7 +32,7 @@ app.use('/api/posts', postRoutes);
 
 // ─── Health check ─────────────────────────────────────────────
 app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok', message: 'Sports Blog API rodando!' });
+  res.json({ status: 'ok', message: 'Colunista com Escoliose API rodando!' });
 });
 
 // ─── 404 handler ──────────────────────────────────────────────
