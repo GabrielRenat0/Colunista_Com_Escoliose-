@@ -1,7 +1,7 @@
 {
-  "name": "sports-blog-server",
+  "name": "colunista-com-escoliose-server",
   "version": "1.0.0",
-  "description": "API REST - Sports Blog",
+  "description": "API REST - Colunista com Escoliose",
   "main": "src/index.js",
   "scripts": {
     "start": "node src/index.js",
