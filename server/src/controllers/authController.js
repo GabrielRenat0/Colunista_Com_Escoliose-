@@ -1,6 +1,7 @@
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const pool = require('../config/db');
+const { nameError, emailError, passwordError } = require('../utils/validation');
 
 // E-mail sem espaços e em minúsculas: "Fulano@X.com" e "fulano@x.com" são a mesma conta.
 function normalizeEmail(email) {
@@ -16,8 +17,9 @@ async function register(req, res) {
   if (!name || !email || !password) {
     return res.status(400).json({ error: 'Todos os campos são obrigatórios' });
   }
-  if (typeof password !== 'string' || password.length < 6) {
-    return res.status(400).json({ error: 'Senha deve ter no mínimo 6 caracteres' });
+  const invalid = nameError(name) || emailError(email) || passwordError(password);
+  if (invalid) {
+    return res.status(400).json({ error: invalid });
   }
 
   try {
@@ -82,20 +84,9 @@ async function login(req, res) {
 }
 
 // ── GET /api/auth/me ──────────────────────────────────────────
-async function me(req, res) {
-  try {
-    const result = await pool.query(
-      'SELECT id, name, email, role, created_at FROM users WHERE id = $1',
-      [req.user.id]
-    );
-    if (!result.rows[0]) {
-      return res.status(404).json({ error: 'Usuário não encontrado' });
-    }
-    res.json(result.rows[0]);
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: 'Erro ao buscar usuário' });
-  }
+// O authMiddleware já carregou o usuário atual do banco.
+function me(req, res) {
+  res.json(req.user);
 }
 
 // ── Helper ────────────────────────────────────────────────────
@@ -103,7 +94,7 @@ function generateToken(user) {
   return jwt.sign(
     { id: user.id, name: user.name, email: user.email, role: user.role },
     process.env.JWT_SECRET,
-    { expiresIn: process.env.JWT_EXPIRES_IN || '7d' }
+    { algorithm: 'HS256', expiresIn: process.env.JWT_EXPIRES_IN || '7d' }
   );
 }
 

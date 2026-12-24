@@ -1,20 +1,41 @@
 const jwt = require('jsonwebtoken');
+const pool = require('../config/db');
 
-function authMiddleware(req, res, next) {
+// O token só prova QUEM é a pessoa. Papel (role) e existência da conta vêm
+// do banco a cada requisição: um usuário apagado ou rebaixado perde o acesso
+// na hora, sem esperar o token expirar.
+async function authMiddleware(req, res, next) {
   const authHeader = req.headers.authorization;
 
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
     return res.status(401).json({ error: 'Token não fornecido' });
   }
 
-  const token = authHeader.split(' ')[1];
+  const token = authHeader.slice('Bearer '.length);
 
+  let payload;
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    req.user = decoded; // { id, name, email, role }
-    next();
+    payload = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ['HS256'] });
   } catch (err) {
     return res.status(401).json({ error: 'Token inválido ou expirado' });
+  }
+  if (!Number.isInteger(payload.id)) {
+    return res.status(401).json({ error: 'Token inválido ou expirado' });
+  }
+
+  try {
+    const result = await pool.query(
+      'SELECT id, name, email, role, created_at FROM users WHERE id = $1',
+      [payload.id]
+    );
+    if (!result.rows[0]) {
+      return res.status(401).json({ error: 'Usuário não encontrado' });
+    }
+    req.user = result.rows[0]; // { id, name, email, role, created_at }
+    next();
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Erro ao validar a sessão' });
   }
 }
 
