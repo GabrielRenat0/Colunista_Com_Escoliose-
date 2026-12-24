@@ -1,10 +1,17 @@
 require('./env');
 const { Pool } = require('pg');
 
+// O pg trata sslmode=prefer/require/verify-ca como verify-full (verifica o
+// certificado) e avisa que isso muda no pg 9. Deixamos verify-full explícito
+// para manter a verificação e tirar o aviso dos logs.
+function withVerifiedSsl(url) {
+  return url.replace(/([?&])sslmode=(prefer|require|verify-ca)(?=&|$)/, '$1sslmode=verify-full');
+}
+
 const poolConfig = process.env.DATABASE_URL
   ? {
-      connectionString: process.env.DATABASE_URL,
-      ssl: { rejectUnauthorized: false },
+      connectionString: withVerifiedSsl(process.env.DATABASE_URL),
+      ssl: true, // TLS com verificação do certificado (o Neon tem certificado válido)
     }
   : {
       host: process.env.DB_HOST,
@@ -17,11 +24,10 @@ const poolConfig = process.env.DATABASE_URL
         : false,
     };
 
-const pool = new Pool(poolConfig);
+// Sem isso, uma conexão que não responde fica pendurada por minutos.
+poolConfig.connectionTimeoutMillis = 10_000;
 
-pool.on('connect', () => {
-  console.log('🗄️  Conectado ao PostgreSQL');
-});
+const pool = new Pool(poolConfig);
 
 pool.on('error', (err) => {
   console.error('❌ Erro no PostgreSQL:', err.message);
