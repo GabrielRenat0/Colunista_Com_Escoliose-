@@ -1,118 +1,113 @@
-import React, { useState } from 'react';
-import { Link, useNavigate, useLocation } from 'react-router-dom';
+import React, { useEffect, useRef, useState } from 'react';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import styles from './Navbar.module.css';
+
+// A mesma largura do @media do Navbar.module.css
+const MOBILE_QUERY = '(max-width: 640px)';
 
 export default function Navbar() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuButton = useRef(null);
+
+  // Fecha o menu a cada navegação, inclusive para a página atual
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [location.key]);
+
+  // Com o menu aberto: fecha com Esc e quando a tela passa de 640 px
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+
+    const mobile = window.matchMedia(MOBILE_QUERY);
+    function handleScreenChange(e) {
+      if (!e.matches) setMenuOpen(false);
+    }
+    function handleKeyDown(e) {
+      if (e.key === 'Escape') {
+        setMenuOpen(false);
+        menuButton.current?.focus();
+      }
+    }
+
+    mobile.addEventListener('change', handleScreenChange);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      mobile.removeEventListener('change', handleScreenChange);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [menuOpen]);
 
   function handleLogout() {
     logout();
-    navigate('/');
     setMenuOpen(false);
+    navigate('/');
   }
 
+  const firstName = user?.name?.split(' ')[0] ?? '';
+
   return (
-    <nav style={styles.nav}>
-      <div className="container" style={styles.inner}>
+    <nav className={styles.nav} aria-label="Principal">
+      <div className={`container ${styles.inner}`}>
         {/* Logo */}
-        <Link to="/" style={styles.logo}>
-          📰 <span>COLUNISTA</span><span style={styles.logoBlog}> COM ESCOLIOSE</span>
+        <Link to="/" className={styles.logo}>
+          📰 <span>COLUNISTA</span><span className={styles.logoAccent}> COM ESCOLIOSE</span>
         </Link>
 
-        {/* Links desktop - usa classe CSS para esconder no mobile */}
-        <div className="nav-desktop-links" style={styles.links}>
-          <Link to="/" style={location.pathname === '/' ? styles.linkActive : styles.link}>Home</Link>
+        {/* Links do desktop (somem no mobile) */}
+        <div className={styles.links}>
+          <NavLink to="/" end className={({ isActive }) => (isActive ? styles.linkActive : styles.link)}>
+            Home
+          </NavLink>
           {user ? (
             <>
-              <Link to="/new-post" className="btn btn-primary" style={{ fontSize: '0.85rem' }}>+ Novo Post</Link>
-              <span style={styles.userName}>Olá, {user.name.split(' ')[0]}</span>
-              <button onClick={handleLogout} className="btn btn-outline" style={{ fontSize: '0.85rem' }}>Sair</button>
+              <Link to="/new-post" className={`btn btn-primary ${styles.smallBtn}`}>+ Novo Post</Link>
+              <span className={styles.userName}>Olá, {firstName}</span>
+              <button type="button" onClick={handleLogout} className={`btn btn-outline ${styles.smallBtn}`}>
+                Sair
+              </button>
             </>
           ) : (
             <>
-              <Link to="/login"    className="btn btn-outline" style={{ fontSize: '0.85rem' }}>Entrar</Link>
-              <Link to="/register" className="btn btn-primary" style={{ fontSize: '0.85rem' }}>Cadastrar</Link>
+              <Link to="/login" className={`btn btn-outline ${styles.smallBtn}`}>Entrar</Link>
+              <Link to="/register" className={`btn btn-primary ${styles.smallBtn}`}>Cadastrar</Link>
             </>
           )}
         </div>
 
-        {/* Botão hamburguer - usa classe CSS para mostrar no mobile */}
+        {/* Botão do menu (só no mobile) */}
         <button
-          className="nav-menu-btn"
-          onClick={() => setMenuOpen(o => !o)}
-          aria-label="Menu"
-          style={styles.menuBtn}
+          ref={menuButton}
+          type="button"
+          className={styles.menuBtn}
+          onClick={() => setMenuOpen((open) => !open)}
+          aria-label={menuOpen ? 'Fechar menu' : 'Abrir menu'}
+          aria-expanded={menuOpen}
+          aria-controls="menu-mobile"
         >
-          {menuOpen ? '✕' : '☰'}
+          <span aria-hidden="true">{menuOpen ? '✕' : '☰'}</span>
         </button>
       </div>
 
-      {/* Menu mobile drawer */}
-      {menuOpen && (
-        <div style={styles.drawer}>
-          <Link to="/" style={styles.drawerLink} onClick={() => setMenuOpen(false)}>Home</Link>
-          {user ? (
-            <>
-              <Link to="/new-post" style={styles.drawerLink} onClick={() => setMenuOpen(false)}>+ Novo Post</Link>
-              <span style={{ ...styles.drawerLink, color: 'var(--muted)', fontSize: '0.85rem' }}>
-                Olá, {user.name}
-              </span>
-              <button onClick={handleLogout} style={styles.drawerBtn}>Sair</button>
-            </>
-          ) : (
-            <>
-              <Link to="/login"    style={styles.drawerLink} onClick={() => setMenuOpen(false)}>Entrar</Link>
-              <Link to="/register" style={{ ...styles.drawerLink, color: 'var(--accent)' }} onClick={() => setMenuOpen(false)}>Cadastrar</Link>
-            </>
-          )}
-        </div>
-      )}
+      {/* Menu mobile */}
+      <div id="menu-mobile" className={styles.drawer} hidden={!menuOpen}>
+        <Link to="/" className={styles.drawerLink}>Home</Link>
+        {user ? (
+          <>
+            <Link to="/new-post" className={styles.drawerLink}>+ Novo Post</Link>
+            <span className={styles.drawerUser}>Olá, {user.name}</span>
+            <button type="button" onClick={handleLogout} className={styles.drawerBtn}>Sair</button>
+          </>
+        ) : (
+          <>
+            <Link to="/login" className={styles.drawerLink}>Entrar</Link>
+            <Link to="/register" className={`${styles.drawerLink} ${styles.drawerAccent}`}>Cadastrar</Link>
+          </>
+        )}
+      </div>
     </nav>
   );
 }
-
-const styles = {
-  nav: {
-    position: 'fixed', top: 0, left: 0, right: 0, zIndex: 100,
-    background: 'rgba(10,10,10,0.95)',
-    backdropFilter: 'blur(10px)',
-    borderBottom: '1px solid #1f1f1f',
-  },
-  inner: {
-    display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-    height: '4.5rem',
-  },
-  logo: {
-    fontFamily: 'var(--font-display)',
-    fontSize: 'clamp(1rem, 3.5vw, 1.6rem)',
-    letterSpacing: '0.05em',
-    color: 'var(--white)',
-  },
-  logoBlog: { color: 'var(--accent)' },
-  links: { display: 'flex', alignItems: 'center', gap: '1rem' },
-  link: { color: 'var(--muted)', fontSize: '0.9rem', transition: 'color 0.2s' },
-  linkActive: { color: 'var(--white)', fontSize: '0.9rem' },
-  userName: { fontSize: '0.85rem', color: 'var(--muted)' },
-  menuBtn: {
-    background: 'none',
-    color: 'var(--white)',
-    fontSize: '1.5rem',
-    cursor: 'pointer',
-    padding: '0.25rem 0.5rem',
-    border: 'none',
-  },
-  drawer: {
-    display: 'flex', flexDirection: 'column', gap: '0.25rem',
-    padding: '1rem 1.5rem',
-    borderTop: '1px solid #1f1f1f',
-    background: '#111',
-  },
-  drawerLink: { color: 'var(--white)', padding: '0.6rem 0', fontSize: '1rem', display: 'block' },
-  drawerBtn: {
-    background: 'none', color: 'var(--accent)',
-    fontSize: '1rem', textAlign: 'left', padding: '0.6rem 0', cursor: 'pointer', border: 'none',
-  },
-};
