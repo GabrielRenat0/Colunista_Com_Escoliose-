@@ -33,22 +33,29 @@ sports-blog/
 npm run install:all
 ```
 
-### 3. Configurar banco de dados
+### 3. Configurar variáveis de ambiente
 ```bash
-# Criar banco no PostgreSQL
+# O backend lê server/.env e também usa o .env.local da raiz como fallback.
+# Para usar o banco Neon, mantenha DATABASE_URL no .env.local ou adicione-a ao server/.env.
+# Em desenvolvimento, use sempre um branch de dev do Neon, nunca o de produção.
+
+# Usadas só pelo seed (server/.env):
+ADMIN_NAME=Seu Nome
+ADMIN_EMAIL=seu@email.com
+ADMIN_PASSWORD=uma-senha-forte   # mínimo 8 caracteres
+```
+
+### 4. Configurar banco de dados
+```bash
+# Criar banco no PostgreSQL (só se usar Postgres local em vez do Neon)
 createdb sports_blog
 
 # Rodar migrations
 cd server && npm run migrate
 
-# Criar/conferir o usuário admin e os posts de exemplo
+# Criar/conferir o usuário admin (ADMIN_*) e os posts de exemplo.
+# O seed não roda com NODE_ENV=production.
 npm run seed
-```
-
-### 4. Configurar variáveis de ambiente
-```bash
-# O backend lê server/.env e também usa o .env.local da raiz como fallback.
-# Para usar o banco Neon, mantenha DATABASE_URL no .env.local ou adicione-a ao server/.env.
 ```
 
 ### 5. Rodar o projeto
@@ -58,7 +65,3 @@ npm run dev
 
 - Frontend: http://localhost:3000
 - Backend API: http://localhost:5000
-
-## 👤 Usuário de teste (seed)
-- **Email:** admin@sportsblog.com
-- **Senha:** admin123

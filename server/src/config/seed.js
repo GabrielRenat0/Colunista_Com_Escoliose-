@@ -1,5 +1,24 @@
 require('./env');
 const bcrypt = require('bcryptjs');
+
+// ── Credenciais do admin vêm do ambiente, nunca do código ────
+const adminName     = process.env.ADMIN_NAME?.trim() || 'Admin';
+const adminEmail    = process.env.ADMIN_EMAIL?.trim();
+const adminPassword = process.env.ADMIN_PASSWORD;
+
+if (process.env.NODE_ENV === 'production') {
+  console.error('❌ O seed não pode rodar com NODE_ENV=production.');
+  process.exit(1);
+}
+if (!adminEmail || !adminPassword) {
+  console.error('❌ Defina ADMIN_EMAIL e ADMIN_PASSWORD no server/.env antes de rodar o seed.');
+  process.exit(1);
+}
+if (adminPassword.length < 8) {
+  console.error('❌ ADMIN_PASSWORD precisa ter no mínimo 8 caracteres.');
+  process.exit(1);
+}
+
 const pool = require('./db');
 
 async function seed() {
@@ -8,19 +27,22 @@ async function seed() {
     console.log('🌱 Populando banco de dados...');
 
     // ── Usuário admin ────────────────────────────────────────
-    const adminEmail = 'admin@sportsblog.com';
-    const hashedPassword = await bcrypt.hash('admin123', 10);
+    // Se o e-mail já existe, só garante o papel admin: a senha atual é mantida.
+    const hashedPassword = await bcrypt.hash(adminPassword, 10);
     const userResult = await client.query(`
       INSERT INTO users (name, email, password, role)
-      VALUES ($1, $2, $3, $4)
+      VALUES ($1, $2, $3, 'admin')
       ON CONFLICT (email) DO UPDATE SET role = EXCLUDED.role
-      RETURNING id;
-    `, ['Admin', adminEmail, hashedPassword, 'admin']);
+      RETURNING id, (xmax = 0) AS inserted;
+    `, [adminName, adminEmail, hashedPassword]);
 
     const authorId = userResult.rows[0]?.id;
     if (!authorId) {
       throw new Error('Não foi possível criar ou localizar o usuário admin.');
     }
+    console.log(userResult.rows[0].inserted
+      ? `👤 Admin criado: ${adminEmail}`
+      : `👤 Admin já existia: ${adminEmail} (senha não foi alterada)`);
 
     // Não duplica os posts quando o seed é executado novamente.
     const existingPosts = await client.query(
@@ -62,7 +84,6 @@ async function seed() {
     }
 
     console.log('✅ Seed concluído!');
-    console.log('👤 Login: admin@sportsblog.com / admin123');
   } catch (err) {
     console.error('❌ Erro no seed:', err.message);
     throw err;
