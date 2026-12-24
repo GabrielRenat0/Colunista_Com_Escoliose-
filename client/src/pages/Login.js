@@ -71,12 +71,6 @@ export default function Login() {
         <p style={styles.footer}>
           Não tem conta? <Link to="/register" style={{ color: 'var(--accent)' }}>Cadastre-se</Link>
         </p>
-
-        {/* Dica para testar */}
-        <div style={styles.hint}>
-          <strong>Usuário demo:</strong><br />
-          admin@sportsblog.com / admin123
-        </div>
       </div>
     </div>
   );
@@ -104,14 +98,4 @@ const styles = {
   sub: { color: 'var(--muted)', fontSize: '0.9rem', marginBottom: '1.75rem' },
   form: { display: 'flex', flexDirection: 'column', gap: '1.1rem' },
   footer: { textAlign: 'center', marginTop: '1.5rem', color: 'var(--muted)', fontSize: '0.9rem' },
-  hint: {
-    marginTop: '1rem',
-    padding: '0.75rem',
-    background: 'rgba(255,61,0,0.08)',
-    border: '1px solid rgba(255,61,0,0.2)',
-    borderRadius: '8px',
-    fontSize: '0.8rem',
-    color: 'var(--muted)',
-    textAlign: 'center',
-  },
 };
