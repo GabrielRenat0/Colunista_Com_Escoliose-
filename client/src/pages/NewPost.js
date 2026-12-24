@@ -45,7 +45,7 @@ export default function NewPost() {
           <input
             type="text" name="title"
             placeholder="Ex: Brasil vence a Copa do Mundo!"
-            value={form.title} onChange={handleChange} required
+            value={form.title} onChange={handleChange} required maxLength={255}
           />
         </div>
 
@@ -61,7 +61,7 @@ export default function NewPost() {
           <input
             type="url" name="image_url"
             placeholder="https://exemplo.com/imagem.jpg"
-            value={form.image_url} onChange={handleChange}
+            value={form.image_url} onChange={handleChange} maxLength={500}
           />
         </div>
 

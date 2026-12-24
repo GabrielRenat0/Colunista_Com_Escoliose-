@@ -1,5 +1,6 @@
 const pool = require('../config/db');
 const { CATEGORIES } = require('../constants/categories');
+const { titleError, imageUrlError } = require('../utils/validation');
 
 const DEFAULT_LIMIT = 10;
 const MAX_LIMIT = 50;
@@ -104,11 +105,15 @@ async function createPost(req, res) {
   const category  = clean(req.body.category) || 'Geral';
   const image_url = clean(req.body.image_url) || null;
 
-  if (!title || !content) {
+  if (typeof title !== 'string' || !title || typeof content !== 'string' || !content) {
     return res.status(400).json({ error: 'Título e conteúdo são obrigatórios' });
   }
   if (!CATEGORIES.includes(category)) {
     return res.status(400).json({ error: 'Categoria inválida' });
+  }
+  const invalid = titleError(title) || imageUrlError(image_url);
+  if (invalid) {
+    return res.status(400).json({ error: invalid });
   }
 
   try {
@@ -152,11 +157,19 @@ async function updatePost(req, res) {
       image_url: body.image_url !== undefined ? (clean(body.image_url) || null) : post.image_url,
     };
 
-    if (!next.title || !next.content) {
+    if (typeof next.title !== 'string' || !next.title
+        || typeof next.content !== 'string' || !next.content) {
       return res.status(400).json({ error: 'Título e conteúdo não podem ficar vazios' });
     }
     if (body.category !== undefined && !CATEGORIES.includes(next.category)) {
       return res.status(400).json({ error: 'Categoria inválida' });
+    }
+    // Só valida o que foi enviado: um post antigo, salvo antes destas regras,
+    // continua editável.
+    const invalid = (body.title !== undefined && titleError(next.title))
+      || (body.image_url !== undefined && imageUrlError(next.image_url));
+    if (invalid) {
+      return res.status(400).json({ error: invalid });
     }
 
     const result = await pool.query(`

@@ -43,6 +43,11 @@ npm run install:all
 ADMIN_NAME=Seu Nome
 ADMIN_EMAIL=seu@email.com
 ADMIN_PASSWORD=uma-senha-forte   # mínimo 8 caracteres
+
+# Opcionais do servidor (server/.env ou painel do Render):
+CLIENT_URL=http://localhost:3000   # origens liberadas no CORS (várias: separe por vírgula)
+TRUST_PROXY=1                      # proxies na frente da API; define o IP usado no limite de tentativas
+# DEBUG_IP=true                    # liga GET /api/debug/ip para conferir o TRUST_PROXY; tire depois
 ```
 
 ### 4. Configurar banco de dados

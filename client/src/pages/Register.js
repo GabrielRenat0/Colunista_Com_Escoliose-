@@ -41,15 +41,15 @@ export default function Register() {
         <form onSubmit={handleSubmit} style={styles.form}>
           <div className="form-group">
             <label>Nome</label>
-            <input type="text" name="name" placeholder="Seu nome" value={form.name} onChange={handleChange} required />
+            <input type="text" name="name" placeholder="Seu nome" value={form.name} onChange={handleChange} required maxLength={100} />
           </div>
           <div className="form-group">
             <label>E-mail</label>
-            <input type="email" name="email" placeholder="seu@email.com" value={form.email} onChange={handleChange} required />
+            <input type="email" name="email" placeholder="seu@email.com" value={form.email} onChange={handleChange} required maxLength={150} />
           </div>
           <div className="form-group">
             <label>Senha</label>
-            <input type="password" name="password" placeholder="Mínimo 6 caracteres" value={form.password} onChange={handleChange} required minLength={6} />
+            <input type="password" name="password" placeholder="Mínimo 8 caracteres" value={form.password} onChange={handleChange} required minLength={8} maxLength={72} />
           </div>
           <div className="form-group">
             <label>Confirmar Senha</label>
