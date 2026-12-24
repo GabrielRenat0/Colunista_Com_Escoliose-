@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import PostCard from '../components/PostCard';
 import { postsService } from '../services/api';
+import { CATEGORIES } from '../constants/categories';
 
-const CATEGORIES = ['Todos', 'Futebol', 'Basquete', 'Automobilismo', 'Tênis', 'MMA', 'Futebol Americano', 'Geral'];
+const FILTERS = ['Todos', ...CATEGORIES];
 
 export default function Home() {
   const [posts, setPosts]           = useState([]);
@@ -48,7 +49,7 @@ export default function Home() {
 
       {/* Filtro de categorias */}
       <div style={styles.categories}>
-        {CATEGORIES.map(cat => (
+        {FILTERS.map(cat => (
           <button
             key={cat}
             onClick={() => handleCategory(cat)}
@@ -67,7 +68,7 @@ export default function Home() {
       {error   && <p className="alert alert-error">{error}</p>}
 
       {/* Grid de posts */}
-      {!loading && posts.length === 0 && (
+      {!loading && !error && posts.length === 0 && (
         <p style={styles.status}>Nenhum post encontrado para esta categoria.</p>
       )}
       <div style={styles.grid}>

@@ -15,14 +15,20 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
-// Redireciona para login se o token expirar
+// Token expirado ou inválido: encerra a sessão sem recarregar a página.
+// Em login/cadastro, o 401 significa só "credenciais inválidas", e a própria
+// tela mostra a mensagem, por isso essas rotas ficam de fora.
+const AUTH_ROUTES = ['/auth/login', '/auth/register'];
+
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401) {
+    const url = error.config?.url || '';
+    const isAuthRoute = AUTH_ROUTES.some((route) => url.startsWith(route));
+    if (error.response?.status === 401 && !isAuthRoute && localStorage.getItem('token')) {
       localStorage.removeItem('token');
       localStorage.removeItem('user');
-      window.location.href = '/login';
+      window.dispatchEvent(new Event('auth:logout')); // o AuthContext escuta e limpa o usuário
     }
     return Promise.reject(error);
   }

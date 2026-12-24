@@ -3,18 +3,52 @@ import { authService } from '../services/api';
 
 const AuthContext = createContext(null);
 
+function readStoredUser() {
+  try {
+    return JSON.parse(localStorage.getItem('user'));
+  } catch {
+    return null; // conteúdo corrompido no localStorage
+  }
+}
+
+function clearSession() {
+  localStorage.removeItem('token');
+  localStorage.removeItem('user');
+}
+
 export function AuthProvider({ children }) {
   const [user, setUser]       = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // Recupera sessão ao iniciar
+  // Recupera a sessão ao iniciar e confere o token com a API
   useEffect(() => {
-    const storedUser  = localStorage.getItem('user');
+    const storedUser  = readStoredUser();
     const storedToken = localStorage.getItem('token');
-    if (storedUser && storedToken) {
-      setUser(JSON.parse(storedUser));
+    if (!storedUser || !storedToken) {
+      clearSession();
+      setLoading(false);
+      return;
     }
+
+    // Mostra o usuário salvo na hora (sem esperar o cold start da API)...
+    setUser(storedUser);
     setLoading(false);
+
+    // ...e valida em segundo plano. Um 401 dispara 'auth:logout' (ver api.js);
+    // um erro de rede mantém a sessão local.
+    authService.me()
+      .then(({ data }) => {
+        localStorage.setItem('user', JSON.stringify(data));
+        setUser(data);
+      })
+      .catch(() => {});
+  }, []);
+
+  // Sessão encerrada pelo interceptor do axios (token expirado/inválido)
+  useEffect(() => {
+    const handleLogout = () => setUser(null);
+    window.addEventListener('auth:logout', handleLogout);
+    return () => window.removeEventListener('auth:logout', handleLogout);
   }, []);
 
   async function login(email, password) {
@@ -34,8 +68,7 @@ export function AuthProvider({ children }) {
   }
 
   function logout() {
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
+    clearSession();
     setUser(null);
   }
 
