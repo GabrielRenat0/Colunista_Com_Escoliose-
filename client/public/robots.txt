@@ -1,0 +1,4 @@
+# Todo o site pode ser indexado, menos as telas de escrever e editar posts
+User-agent: *
+Disallow: /new-post
+Disallow: /posts/*/edit
