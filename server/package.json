@@ -9,7 +9,9 @@
     "migrate": "node src/config/migrate.js",
     "migrate:down": "node src/config/migrate.js down",
     "migrate:create": "node-pg-migrate create -j sql -m migrations",
-    "seed": "node src/config/seed.js"
+    "seed": "node src/config/seed.js",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
@@ -23,6 +25,8 @@
     "pg": "^8.11.3"
   },
   "devDependencies": {
-    "nodemon": "^3.1.0"
+    "nodemon": "^3.1.0",
+    "supertest": "^7.3.2",
+    "vitest": "^5.1.2"
   }
 }

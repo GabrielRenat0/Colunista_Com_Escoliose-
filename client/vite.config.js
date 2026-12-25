@@ -14,4 +14,9 @@ export default defineConfig({
   preview: {
     port: 3000,
   },
+  // Testes (Vitest): navegador simulado com o jsdom.
+  test: {
+    environment: 'jsdom',
+    setupFiles: ['./src/test/setup.js'],
+  },
 });

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router';
 import { postsService } from '../services/api';
 import { useAuth } from '../context/AuthContext';
@@ -11,7 +11,9 @@ import styles from './PostDetail.module.css';
 
 function formatDate(value) {
   return new Date(value).toLocaleDateString('pt-BR', {
-    day: '2-digit', month: 'long', year: 'numeric'
+    day: '2-digit',
+    month: 'long',
+    year: 'numeric',
   });
 }
 
@@ -38,7 +40,7 @@ export default function PostDetail() {
 
   usePageTitle(
     post?.title || (status === 'notfound' ? 'Post não encontrado' : null),
-    post ? summarize(post.content) : undefined
+    post ? summarize(post.content) : undefined,
   );
 
   async function handleDelete() {
@@ -56,12 +58,19 @@ export default function PostDetail() {
 
   if (status === 'loading') return <Loading label="Carregando post..." />;
   if (status === 'notfound') {
-    return <NotFound title="Post não encontrado" message="Ele pode ter sido apagado, ou o link está errado." />;
+    return (
+      <NotFound
+        title="Post não encontrado"
+        message="Ele pode ter sido apagado, ou o link está errado."
+      />
+    );
   }
   if (status === 'error') {
     return (
       <div className={`container ${styles.page}`}>
-        <Link to="/" className={styles.back}>← Todos os posts</Link>
+        <Link to="/" className={styles.back}>
+          ← Todos os posts
+        </Link>
         <LoadError message="Não foi possível carregar o post." onRetry={retry} />
       </div>
     );
@@ -72,7 +81,9 @@ export default function PostDetail() {
 
   return (
     <article className={`container ${styles.page}`}>
-      <Link to="/" className={styles.back}>← Todos os posts</Link>
+      <Link to="/" className={styles.back}>
+        ← Todos os posts
+      </Link>
 
       {showImage && (
         <div className={styles.hero}>
@@ -87,7 +98,9 @@ export default function PostDetail() {
 
       <div className={styles.meta}>
         <span className="tag">{post.category}</span>
-        <time className={styles.date} dateTime={post.created_at}>{formatDate(post.created_at)}</time>
+        <time className={styles.date} dateTime={post.created_at}>
+          {formatDate(post.created_at)}
+        </time>
         <span className={styles.author}>por {post.author_name}</span>
         {wasEdited(post) && (
           <span className={styles.author}>
@@ -106,9 +119,15 @@ export default function PostDetail() {
 
       {canEdit && (
         <div className={styles.actions}>
-          {deleteError && <div className="alert alert-error" role="alert">{deleteError}</div>}
+          {deleteError && (
+            <div className="alert alert-error" role="alert">
+              {deleteError}
+            </div>
+          )}
           <div className={styles.buttons}>
-            <Link to={`/posts/${post.id}/edit`} className="btn btn-outline">✏️ Editar</Link>
+            <Link to={`/posts/${post.id}/edit`} className="btn btn-outline">
+              ✏️ Editar
+            </Link>
             <button
               type="button"
               onClick={handleDelete}

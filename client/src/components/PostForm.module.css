@@ -1,4 +1,8 @@
-.form { display: flex; flex-direction: column; gap: 1.25rem; }
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
 
 .hint {
   display: block;
@@ -16,8 +20,16 @@
 }
 
 /* Mais alto que o textarea padrão (.form-group textarea) */
-.form .content { min-height: 220px; }
+.form .content {
+  min-height: 220px;
+}
 
-.actions { display: flex; gap: 1rem; }
+.actions {
+  display: flex;
+  gap: 1rem;
+}
 
-.submit { flex: 1; justify-content: center; }
+.submit {
+  flex: 1;
+  justify-content: center;
+}

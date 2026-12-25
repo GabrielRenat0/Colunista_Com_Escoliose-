@@ -31,9 +31,9 @@ async function countPosts(category) {
 
 // ── GET /api/posts ────────────────────────────────────────────
 async function getPosts(req, res) {
-  const page     = toPositiveInt(req.query.page) || 1;
-  const limit    = Math.min(toPositiveInt(req.query.limit) || DEFAULT_LIMIT, MAX_LIMIT);
-  const offset   = (page - 1) * limit;
+  const page = toPositiveInt(req.query.page) || 1;
+  const limit = Math.min(toPositiveInt(req.query.limit) || DEFAULT_LIMIT, MAX_LIMIT);
+  const offset = (page - 1) * limit;
   const category = typeof req.query.category === 'string' ? req.query.category : null;
 
   try {
@@ -87,13 +87,16 @@ async function getPostById(req, res) {
   }
 
   try {
-    const result = await pool.query(`
+    const result = await pool.query(
+      `
       SELECT p.id, p.title, p.content, p.category, p.image_url, p.created_at, p.updated_at,
              u.id AS author_id, u.name AS author_name
       FROM posts p
       JOIN users u ON p.author_id = u.id
       WHERE p.id = $1
-    `, [id]);
+    `,
+      [id],
+    );
 
     if (!result.rows[0]) {
       return res.status(404).json({ error: 'Post não encontrado' });
@@ -107,9 +110,9 @@ async function getPostById(req, res) {
 
 // ── POST /api/posts ───────────────────────────────────────────
 async function createPost(req, res) {
-  const title     = clean(req.body.title);
-  const content   = clean(req.body.content);
-  const category  = clean(req.body.category) || 'Geral';
+  const title = clean(req.body.title);
+  const content = clean(req.body.content);
+  const category = clean(req.body.category) || 'Geral';
   const image_url = clean(req.body.image_url) || null;
 
   if (typeof title !== 'string' || !title || typeof content !== 'string' || !content) {
@@ -121,11 +124,14 @@ async function createPost(req, res) {
   }
 
   try {
-    const result = await pool.query(`
+    const result = await pool.query(
+      `
       INSERT INTO posts (title, content, category, image_url, author_id)
       VALUES ($1, $2, $3, $4, $5)
       RETURNING *
-    `, [title, content, category, image_url, req.user.id]);
+    `,
+      [title, content, category, image_url, req.user.id],
+    );
 
     res.status(201).json(result.rows[0]);
   } catch (err) {
@@ -158,32 +164,40 @@ async function updatePost(req, res) {
     }
 
     const next = {
-      title:     body.title     !== undefined ? clean(body.title)               : post.title,
-      content:   body.content   !== undefined ? clean(body.content)             : post.content,
-      category:  body.category  !== undefined ? clean(body.category)            : post.category,
-      image_url: body.image_url !== undefined ? (clean(body.image_url) || null) : post.image_url,
+      title: body.title !== undefined ? clean(body.title) : post.title,
+      content: body.content !== undefined ? clean(body.content) : post.content,
+      category: body.category !== undefined ? clean(body.category) : post.category,
+      image_url: body.image_url !== undefined ? clean(body.image_url) || null : post.image_url,
     };
 
-    if (typeof next.title !== 'string' || !next.title
-        || typeof next.content !== 'string' || !next.content) {
+    if (
+      typeof next.title !== 'string' ||
+      !next.title ||
+      typeof next.content !== 'string' ||
+      !next.content
+    ) {
       return res.status(400).json({ error: 'Título e conteúdo não podem ficar vazios' });
     }
     // Só valida o que foi enviado: um post antigo, salvo antes destas regras,
     // continua editável.
-    const invalid = (body.title !== undefined && titleError(next.title))
-      || (body.category !== undefined && categoryError(next.category))
-      || (body.image_url !== undefined && imageUrlError(next.image_url));
+    const invalid =
+      (body.title !== undefined && titleError(next.title)) ||
+      (body.category !== undefined && categoryError(next.category)) ||
+      (body.image_url !== undefined && imageUrlError(next.image_url));
     if (invalid) {
       return res.status(400).json({ error: invalid });
     }
 
     // O updated_at é atualizado pelo trigger posts_set_updated_at.
-    const result = await pool.query(`
+    const result = await pool.query(
+      `
       UPDATE posts
       SET title = $1, content = $2, category = $3, image_url = $4
       WHERE id = $5
       RETURNING *
-    `, [next.title, next.content, next.category, next.image_url, id]);
+    `,
+      [next.title, next.content, next.category, next.image_url, id],
+    );
 
     res.json(result.rows[0]);
   } catch (err) {

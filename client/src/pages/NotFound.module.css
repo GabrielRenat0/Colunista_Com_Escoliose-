@@ -23,4 +23,8 @@
   line-height: 1.1;
 }
 
-.text { max-width: 32rem; margin-bottom: 0.5rem; color: var(--muted); }
+.text {
+  max-width: 32rem;
+  margin-bottom: 0.5rem;
+  color: var(--muted);
+}

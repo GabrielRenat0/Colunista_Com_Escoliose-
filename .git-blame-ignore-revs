@@ -1,0 +1,5 @@
+# Commits só de formatação, que o "git blame" deve pular. O GitHub lê este
+# arquivo sozinho; no terminal: git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# Formata o código com o Prettier
+02b0c04a9ff96475b22868d126e7b1c0f61c3d1a

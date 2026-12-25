@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import { createContext, useContext, useState, useEffect } from 'react';
 import { authService } from '../services/api';
 
 const AuthContext = createContext(null);
@@ -17,12 +17,12 @@ function clearSession() {
 }
 
 export function AuthProvider({ children }) {
-  const [user, setUser]       = useState(null);
+  const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
   // Recupera a sessão ao iniciar e confere o token com a API
   useEffect(() => {
-    const storedUser  = readStoredUser();
+    const storedUser = readStoredUser();
     const storedToken = localStorage.getItem('token');
     if (!storedUser || !storedToken) {
       clearSession();
@@ -36,7 +36,8 @@ export function AuthProvider({ children }) {
 
     // ...e valida em segundo plano. Um 401 dispara 'auth:logout' (ver api.js);
     // um erro de rede mantém a sessão local.
-    authService.me()
+    authService
+      .me()
       .then(({ data }) => {
         localStorage.setItem('user', JSON.stringify(data));
         setUser(data);

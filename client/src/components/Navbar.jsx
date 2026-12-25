@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router';
 import { useAuth } from '../context/AuthContext';
 import styles from './Navbar.module.css';
@@ -54,26 +54,41 @@ export default function Navbar() {
       <div className={`container ${styles.inner}`}>
         {/* Logo */}
         <Link to="/" className={styles.logo}>
-          📰 <span>COLUNISTA</span><span className={styles.logoAccent}> COM ESCOLIOSE</span>
+          📰 <span>COLUNISTA</span>
+          <span className={styles.logoAccent}> COM ESCOLIOSE</span>
         </Link>
 
         {/* Links do desktop (somem no mobile) */}
         <div className={styles.links}>
-          <NavLink to="/" end className={({ isActive }) => (isActive ? styles.linkActive : styles.link)}>
+          <NavLink
+            to="/"
+            end
+            className={({ isActive }) => (isActive ? styles.linkActive : styles.link)}
+          >
             Home
           </NavLink>
           {user ? (
             <>
-              <Link to="/new-post" className={`btn btn-primary ${styles.smallBtn}`}>+ Novo Post</Link>
+              <Link to="/new-post" className={`btn btn-primary ${styles.smallBtn}`}>
+                + Novo Post
+              </Link>
               <span className={styles.userName}>Olá, {firstName}</span>
-              <button type="button" onClick={handleLogout} className={`btn btn-outline ${styles.smallBtn}`}>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className={`btn btn-outline ${styles.smallBtn}`}
+              >
                 Sair
               </button>
             </>
           ) : (
             <>
-              <Link to="/login" className={`btn btn-outline ${styles.smallBtn}`}>Entrar</Link>
-              <Link to="/register" className={`btn btn-primary ${styles.smallBtn}`}>Cadastrar</Link>
+              <Link to="/login" className={`btn btn-outline ${styles.smallBtn}`}>
+                Entrar
+              </Link>
+              <Link to="/register" className={`btn btn-primary ${styles.smallBtn}`}>
+                Cadastrar
+              </Link>
             </>
           )}
         </div>
@@ -94,17 +109,27 @@ export default function Navbar() {
 
       {/* Menu mobile */}
       <div id="menu-mobile" className={styles.drawer} hidden={!menuOpen}>
-        <Link to="/" className={styles.drawerLink}>Home</Link>
+        <Link to="/" className={styles.drawerLink}>
+          Home
+        </Link>
         {user ? (
           <>
-            <Link to="/new-post" className={styles.drawerLink}>+ Novo Post</Link>
+            <Link to="/new-post" className={styles.drawerLink}>
+              + Novo Post
+            </Link>
             <span className={styles.drawerUser}>Olá, {user.name}</span>
-            <button type="button" onClick={handleLogout} className={styles.drawerBtn}>Sair</button>
+            <button type="button" onClick={handleLogout} className={styles.drawerBtn}>
+              Sair
+            </button>
           </>
         ) : (
           <>
-            <Link to="/login" className={styles.drawerLink}>Entrar</Link>
-            <Link to="/register" className={`${styles.drawerLink} ${styles.drawerAccent}`}>Cadastrar</Link>
+            <Link to="/login" className={styles.drawerLink}>
+              Entrar
+            </Link>
+            <Link to="/register" className={`${styles.drawerLink} ${styles.drawerAccent}`}>
+              Cadastrar
+            </Link>
           </>
         )}
       </div>

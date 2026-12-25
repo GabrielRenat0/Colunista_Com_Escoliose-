@@ -1,5 +1,3 @@
-import React from 'react';
-
 // Mensagem de falha ao carregar, com o botão "Tentar de novo".
 export default function LoadError({ message, onRetry }) {
   return (

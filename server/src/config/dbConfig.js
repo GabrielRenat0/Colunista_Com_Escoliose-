@@ -26,7 +26,8 @@ function withoutPooler(url) {
 // senão, o DATABASE_URL sem o pooler.
 function connectionConfig({ direct = false } = {}) {
   const url = direct
-    ? process.env.DATABASE_URL_UNPOOLED || (process.env.DATABASE_URL && withoutPooler(process.env.DATABASE_URL))
+    ? process.env.DATABASE_URL_UNPOOLED ||
+      (process.env.DATABASE_URL && withoutPooler(process.env.DATABASE_URL))
     : process.env.DATABASE_URL;
 
   if (url) {
@@ -41,9 +42,7 @@ function connectionConfig({ direct = false } = {}) {
     database: process.env.DB_NAME,
     user: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
-    ssl: process.env.DB_SSL === 'true'
-      ? { rejectUnauthorized: false }
-      : false,
+    ssl: process.env.DB_SSL === 'true' ? { rejectUnauthorized: false } : false,
   };
 }
 

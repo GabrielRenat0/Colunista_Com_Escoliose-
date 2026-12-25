@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import PostCard from '../components/PostCard';
 import Loading from '../components/Loading';
@@ -42,11 +42,11 @@ export default function Home() {
   const filters = (categories || []).map((c) => c.name);
   if (category && !filters.includes(category)) filters.push(category);
 
-  const [posts, setPosts]           = useState([]);
-  const [loading, setLoading]       = useState(true);
-  const [error, setError]           = useState('');
+  const [posts, setPosts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
   const [pagination, setPagination] = useState(null);
-  const [attempt, setAttempt]       = useState(0);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let active = true; // ignora a resposta de um filtro que já foi trocado
@@ -56,7 +56,8 @@ export default function Home() {
     const params = { page, limit: PAGE_SIZE };
     if (category) params.category = category;
 
-    postsService.getAll(params)
+    postsService
+      .getAll(params)
       .then(({ data }) => {
         if (!active) return;
         setPosts(data.posts);
@@ -72,7 +73,9 @@ export default function Home() {
         if (active) setLoading(false);
       });
 
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, [category, page, attempt]);
 
   const totalPages = pagination?.totalPages || 0;
@@ -81,15 +84,21 @@ export default function Home() {
     <div className={`container ${styles.page}`}>
       {/* Hero */}
       <header className={styles.hero}>
-        <h1 className={styles.heroTitle}>📰 Colunista<span className={styles.accent}> com Escoliose</span></h1>
+        <h1 className={styles.heroTitle}>
+          📰 Colunista<span className={styles.accent}> com Escoliose</span>
+        </h1>
         <p className={styles.heroSub}>As melhores notícias do mundo esportivo</p>
       </header>
 
       {/* Filtro de categorias */}
       <nav className={styles.filters} aria-label="Categorias">
-        <FilterLink to={homeUrl('')} active={!category}>Todos</FilterLink>
+        <FilterLink to={homeUrl('')} active={!category}>
+          Todos
+        </FilterLink>
         {filters.map((name) => (
-          <FilterLink key={name} to={homeUrl(name)} active={category === name}>{name}</FilterLink>
+          <FilterLink key={name} to={homeUrl(name)} active={category === name}>
+            {name}
+          </FilterLink>
         ))}
       </nav>
 
@@ -99,27 +108,36 @@ export default function Home() {
       {loading && posts.length > 0 && <SlowNotice active />}
       {error && <LoadError message={error} onRetry={() => setAttempt((n) => n + 1)} />}
 
-      {!loading && !error && posts.length === 0 && (
-        page > 1 ? (
+      {!loading &&
+        !error &&
+        posts.length === 0 &&
+        (page > 1 ? (
           <p className={styles.status}>
             Esta página não tem posts. <Link to={homeUrl(category)}>Ir para a primeira página</Link>
           </p>
         ) : (
           <p className={styles.status}>Nenhum post encontrado para esta categoria.</p>
-        )
-      )}
+        ))}
 
       <div className={`${styles.grid} ${loading ? styles.stale : ''}`} aria-busy={loading}>
-        {posts.map((post) => <PostCard key={post.id} post={post} />)}
+        {posts.map((post) => (
+          <PostCard key={post.id} post={post} />
+        ))}
       </div>
 
       {/* Paginação (some numa página além do fim, que já mostra o link
           para a primeira) */}
       {totalPages > 1 && page <= totalPages && (
         <nav className={styles.pagination} aria-label="Paginação">
-          <PageLink to={homeUrl(category, page - 1)} disabled={page <= 1}>← Anterior</PageLink>
-          <span className={styles.pageInfo}>Página {page} de {totalPages}</span>
-          <PageLink to={homeUrl(category, page + 1)} disabled={page >= totalPages}>Próxima →</PageLink>
+          <PageLink to={homeUrl(category, page - 1)} disabled={page <= 1}>
+            ← Anterior
+          </PageLink>
+          <span className={styles.pageInfo}>
+            Página {page} de {totalPages}
+          </span>
+          <PageLink to={homeUrl(category, page + 1)} disabled={page >= totalPages}>
+            Próxima →
+          </PageLink>
         </nav>
       )}
     </div>
@@ -141,7 +159,15 @@ function FilterLink({ to, active, children }) {
 // Na primeira e na última página, o botão fica desativado (sem link)
 function PageLink({ to, disabled, children }) {
   if (disabled) {
-    return <span className="btn btn-outline" aria-disabled="true">{children}</span>;
+    return (
+      <span className="btn btn-outline" aria-disabled="true">
+        {children}
+      </span>
+    );
   }
-  return <Link to={to} className="btn btn-outline">{children}</Link>;
+  return (
+    <Link to={to} className="btn btn-outline">
+      {children}
+    </Link>
+  );
 }

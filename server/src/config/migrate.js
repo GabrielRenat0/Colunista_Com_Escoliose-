@@ -16,18 +16,20 @@ const logger = {
   error: (message) => console.error(message),
 };
 
-async function migrate() {
-  const direction = process.argv[2] === 'down' ? 'down' : 'up';
-  const config = connectionConfig({ direct: true });
-  console.log(`🗄️  Banco: ${describeTarget(config)}`);
-
+// Aplica (up) as pendentes ou desfaz (down) a última. Devolve as migrations
+// que rodaram. Usada pelo "npm run migrate" e pelos testes.
+async function runMigrations({
+  direction = 'up',
+  config = connectionConfig({ direct: true }),
+  log = logger,
+} = {}) {
   // O node-pg-migrate só é publicado como módulo ES, daí o import().
   const { runner } = await import('node-pg-migrate');
 
   const client = new Client(config);
   await client.connect();
   try {
-    const migrations = await runner({
+    return await runner({
       dbClient: client,
       dir: MIGRATIONS_DIR,
       migrationsTable: 'pgmigrations',
@@ -35,21 +37,33 @@ async function migrate() {
       count: direction === 'down' ? 1 : Infinity,
       singleTransaction: true, // se uma falhar, nenhuma fica aplicada pela metade
       checkOrder: true,
-      logger,
+      logger: log,
     });
-
-    if (migrations.length === 0) {
-      console.log('✅ Nada a fazer: o banco já está em dia.');
-    } else {
-      const verb = direction === 'up' ? 'aplicada(s)' : 'desfeita(s)';
-      console.log(`✅ ${migrations.length} migration(s) ${verb}.`);
-    }
   } finally {
     await client.end();
   }
 }
 
-migrate().catch((err) => {
-  console.error('❌ Erro nas migrations:', err.message);
-  process.exit(1);
-});
+async function main() {
+  const direction = process.argv[2] === 'down' ? 'down' : 'up';
+  const config = connectionConfig({ direct: true });
+  console.log(`🗄️  Banco: ${describeTarget(config)}`);
+
+  const migrations = await runMigrations({ direction, config });
+  if (migrations.length === 0) {
+    console.log('✅ Nada a fazer: o banco já está em dia.');
+  } else {
+    const verb = direction === 'up' ? 'aplicada(s)' : 'desfeita(s)';
+    console.log(`✅ ${migrations.length} migration(s) ${verb}.`);
+  }
+}
+
+// Rodando como comando (npm run migrate), e não importado pelos testes.
+if (require.main === module) {
+  main().catch((err) => {
+    console.error('❌ Erro nas migrations:', err.message);
+    process.exit(1);
+  });
+}
+
+module.exports = { runMigrations };

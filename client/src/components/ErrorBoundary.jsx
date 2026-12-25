@@ -27,16 +27,24 @@ export default class ErrorBoundary extends React.Component {
     // a página por inteiro é o mais seguro.
     return (
       <div className={`container ${styles.box}`} role="alert">
-        <p className={styles.icon} aria-hidden="true">⚠️</p>
+        <p className={styles.icon} aria-hidden="true">
+          ⚠️
+        </p>
         <h1 className={styles.title}>Algo deu errado</h1>
         <p className={styles.text}>
           Esta tela encontrou um erro inesperado. Recarregar a página costuma resolver.
         </p>
         <div className={styles.actions}>
-          <button type="button" className="btn btn-primary" onClick={() => window.location.reload()}>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => window.location.reload()}
+          >
             Recarregar a página
           </button>
-          <a href="/" className="btn btn-outline">Ir para a Home</a>
+          <a href="/" className="btn btn-outline">
+            Ir para a Home
+          </a>
         </div>
       </div>
     );

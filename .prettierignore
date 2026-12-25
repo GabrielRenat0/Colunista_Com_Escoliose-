@@ -1,0 +1,6 @@
+# Além do .gitignore, que o Prettier já respeita:
+package-lock.json
+.agents/
+skills-lock.json
+# Arquivo gerado pelo Neon
+neon.ts

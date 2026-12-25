@@ -1,4 +1,3 @@
-import React from 'react';
 import PostForm from '../components/PostForm';
 import { postsService } from '../services/api';
 import usePageTitle from '../hooks/usePageTitle';

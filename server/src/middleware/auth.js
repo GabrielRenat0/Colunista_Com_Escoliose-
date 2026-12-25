@@ -16,7 +16,7 @@ async function authMiddleware(req, res, next) {
   let payload;
   try {
     payload = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ['HS256'] });
-  } catch (err) {
+  } catch {
     return res.status(401).json({ error: 'Token inválido ou expirado' });
   }
   if (!Number.isInteger(payload.id)) {
@@ -26,7 +26,7 @@ async function authMiddleware(req, res, next) {
   try {
     const result = await pool.query(
       'SELECT id, name, email, role, created_at FROM users WHERE id = $1',
-      [payload.id]
+      [payload.id],
     );
     if (!result.rows[0]) {
       return res.status(401).json({ error: 'Usuário não encontrado' });
