@@ -5,7 +5,7 @@ const { register, login, me } = require('../controllers/authController');
 const { authMiddleware } = require('../middleware/auth');
 
 // ── Limite de tentativas por IP ───────────────────────────────
-// O IP vem de req.ip, que depende do 'trust proxy' (ver TRUST_PROXY no index.js).
+// O IP vem de req.ip, que depende do 'trust proxy' (ver TRUST_PROXY no app.js).
 function limitReached(req, res, next, options) {
   console.warn(`⚠️  Limite de tentativas atingido: ${req.method} ${req.originalUrl} ip=${req.ip}`);
   res.status(options.statusCode).json(options.message);
