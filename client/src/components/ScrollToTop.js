@@ -1,5 +1,5 @@
 import { useLayoutEffect } from 'react';
-import { useLocation, useNavigationType } from 'react-router-dom';
+import { useLocation, useNavigationType } from 'react-router';
 
 // Ao abrir outra página (ou outro filtro ou página da Home), volta ao topo.
 // No voltar e avançar do navegador, quem decide a posição é o navegador.
