@@ -89,7 +89,28 @@ app.use((req, res) => {
 });
 
 // ─── Error handler ────────────────────────────────────────────
+// Erros com status 4xx vêm do próprio Express, antes de chegar às rotas:
+// corpo que não é JSON válido, grande demais, com charset ou compressão não
+// suportados (express.json) ou URL com "%" inválido. A culpa é de quem chamou,
+// então respondem com o status certo e uma mensagem nossa (nunca a do erro,
+// que pode trazer detalhes internos) e não poluem o log com o stack.
+const CLIENT_ERROR_MESSAGES = {
+  'entity.parse.failed': 'JSON inválido no corpo da requisição',
+  'entity.too.large': 'Corpo da requisição muito grande',
+  'charset.unsupported': 'Charset não suportado: envie o corpo em UTF-8',
+  'encoding.unsupported': 'Content-Encoding não suportado',
+};
+
 app.use((err, req, res, next) => {
+  if (res.headersSent) return next(err);
+
+  const status = err.status || err.statusCode;
+  if (status >= 400 && status < 500) {
+    return res.status(status).json({
+      error: CLIENT_ERROR_MESSAGES[err.type] || 'Requisição inválida',
+    });
+  }
+
   console.error(err.stack);
   res.status(500).json({ error: 'Erro interno do servidor' });
 });
