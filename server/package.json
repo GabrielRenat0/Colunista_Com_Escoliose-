@@ -5,7 +5,7 @@
   "main": "src/index.js",
   "scripts": {
     "start": "node src/index.js",
-    "dev": "nodemon src/index.js",
+    "dev": "node --watch src/index.js",
     "migrate": "node src/config/migrate.js",
     "migrate:down": "node src/config/migrate.js down",
     "migrate:create": "node-pg-migrate create -j sql -m migrations",
@@ -14,18 +14,17 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "bcryptjs": "^2.4.3",
+    "bcryptjs": "^3.0.3",
     "cors": "^2.8.5",
-    "dotenv": "^16.4.5",
-    "express": "^4.18.3",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
     "express-rate-limit": "^8.7.6",
-    "helmet": "^8.3.1",
+    "helmet": "^9.0.0",
     "jsonwebtoken": "^9.0.2",
     "node-pg-migrate": "^9.0.1",
-    "pg": "^8.11.3"
+    "pg": "^8.23.1"
   },
   "devDependencies": {
-    "nodemon": "^3.1.0",
     "supertest": "^7.3.2",
     "vitest": "^5.1.2"
   }

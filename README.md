@@ -35,7 +35,7 @@ sports-blog/
 
 ### 1. Pré-requisitos
 
-- Node.js 20.19+ ou 22.12+ (exigido pelo Vite); o deploy usa o 24
+- Node.js 22.12+ (exigido pelo helmet e pelo Vitest); o deploy usa o 24
 - PostgreSQL 14+
 
 ### 2. Instalar dependências

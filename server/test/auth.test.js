@@ -191,3 +191,37 @@ describe('GET /api/auth/me', () => {
     expect(res.body.error).toBe('Usuário não encontrado');
   });
 });
+
+describe('compatibilidade', () => {
+  it('aceita senhas guardadas pelo bcryptjs 2 (hash $2a$), como as das contas atuais', async () => {
+    // Gerado com bcryptjs 2.4.3 para a senha "senha-antiga-123".
+    const legacyHash = '$2a$04$do/94Ee2YaAp.ghb4f5TAOKJUGpf.cFK954yxMj8yVa/6Hc7SKqyq';
+    await pool.query("INSERT INTO users (name, email, password) VALUES ('Antiga', $1, $2)", [
+      'antiga@teste.dev',
+      legacyHash,
+    ]);
+
+    const ok = await api()
+      .post('/api/auth/login')
+      .send({ email: 'antiga@teste.dev', password: 'senha-antiga-123' });
+    expect(ok.status).toBe(200);
+
+    const wrong = await api()
+      .post('/api/auth/login')
+      .send({ email: 'antiga@teste.dev', password: 'senha-antiga-124' });
+    expect(wrong.status).toBe(401);
+  });
+
+  it.each([
+    ['sem corpo', (req) => req],
+    ['com corpo que não é JSON', (req) => req.set('Content-Type', 'text/plain').send('oi')],
+  ])('cadastro e login %s respondem 400', async (_, prepare) => {
+    const register = await prepare(api().post('/api/auth/register'));
+    expect(register.status).toBe(400);
+    expect(register.body.error).toBe('Todos os campos são obrigatórios');
+
+    const login = await prepare(api().post('/api/auth/login'));
+    expect(login.status).toBe(400);
+    expect(login.body.error).toBe('E-mail e senha são obrigatórios');
+  });
+});
