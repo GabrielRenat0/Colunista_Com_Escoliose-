@@ -7,7 +7,8 @@ Blog esportivo fullstack com React, Node.js/Express e PostgreSQL.
 ```
 sports-blog/
 ├── client/          # Front-end React
-│   ├── public/           # index.html, ícones, manifest.json e robots.txt
+│   ├── index.html        # Página base (Vite)
+│   ├── public/           # Ícones, manifest.json e robots.txt
 │   └── src/
 │       ├── components/   # Componentes reutilizáveis (estilos em CSS Modules)
 │       ├── pages/        # Páginas (Home, post, login, cadastro, novo post, edição, 404)
@@ -29,7 +30,7 @@ sports-blog/
 ## 🚀 Como rodar localmente
 
 ### 1. Pré-requisitos
-- Node.js 20.11+ (exigido pelo node-pg-migrate)
+- Node.js 20.19+ ou 22.12+ (exigido pelo Vite); o deploy usa o 24
 - PostgreSQL 14+
 
 ### 2. Instalar dependências

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useParams, useNavigate, Link } from 'react-router';
 import { postsService } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import Loading from '../components/Loading';

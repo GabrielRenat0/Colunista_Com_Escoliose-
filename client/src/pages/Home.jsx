@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router';
 import PostCard from '../components/PostCard';
 import Loading from '../components/Loading';
 import LoadError from '../components/LoadError';

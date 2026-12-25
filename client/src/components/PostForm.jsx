@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router';
 import useCategories from '../hooks/useCategories';
 import SlowNotice from './SlowNotice';
 import styles from './PostForm.module.css';
