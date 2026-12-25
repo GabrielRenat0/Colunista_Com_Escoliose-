@@ -1,4 +1,3 @@
-import React from 'react';
 import { Link, useParams } from 'react-router';
 import PostForm from '../components/PostForm';
 import Loading from '../components/Loading';

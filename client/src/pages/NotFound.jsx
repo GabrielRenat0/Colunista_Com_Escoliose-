@@ -1,4 +1,3 @@
-import React from 'react';
 import { Link } from 'react-router';
 import usePageTitle from '../hooks/usePageTitle';
 import styles from './NotFound.module.css';

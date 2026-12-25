@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router';
 import { postsService } from '../services/api';
 import { useAuth } from '../context/AuthContext';

@@ -16,7 +16,7 @@ async function authMiddleware(req, res, next) {
   let payload;
   try {
     payload = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ['HS256'] });
-  } catch (err) {
+  } catch {
     return res.status(401).json({ error: 'Token inválido ou expirado' });
   }
   if (!Number.isInteger(payload.id)) {

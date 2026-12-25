@@ -1,4 +1,3 @@
-import React from 'react';
 import SlowNotice from './SlowNotice';
 import styles from './Loading.module.css';
 
