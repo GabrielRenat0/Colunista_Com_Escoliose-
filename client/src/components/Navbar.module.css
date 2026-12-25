@@ -24,20 +24,38 @@
   color: var(--white);
 }
 
-.logoAccent { color: var(--accent); }
+.logoAccent {
+  color: var(--accent);
+}
 
 /* ── Desktop ──────────────────────────────────────────────── */
-.links { display: flex; align-items: center; gap: 1rem; }
+.links {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
 
 .link,
-.linkActive { font-size: 0.9rem; transition: color 0.2s; }
-.link { color: var(--muted); }
+.linkActive {
+  font-size: 0.9rem;
+  transition: color 0.2s;
+}
+.link {
+  color: var(--muted);
+}
 .link:hover,
-.linkActive { color: var(--white); }
+.linkActive {
+  color: var(--white);
+}
 
-.userName { font-size: 0.85rem; color: var(--muted); }
+.userName {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
 
-.smallBtn { font-size: 0.85rem; }
+.smallBtn {
+  font-size: 0.85rem;
+}
 
 /* ── Mobile ───────────────────────────────────────────────── */
 .menuBtn {
@@ -60,7 +78,9 @@
   background: #111;
 }
 
-.drawer[hidden] { display: none; }
+.drawer[hidden] {
+  display: none;
+}
 
 .drawerLink {
   display: block;
@@ -69,7 +89,9 @@
   font-size: 1rem;
 }
 
-.drawerAccent { color: var(--accent); }
+.drawerAccent {
+  color: var(--accent);
+}
 
 .drawerUser {
   padding: 0.6rem 0;
@@ -88,10 +110,16 @@
 }
 
 @media (max-width: 640px) {
-  .links { display: none; }
-  .menuBtn { display: block; }
+  .links {
+    display: none;
+  }
+  .menuBtn {
+    display: block;
+  }
 }
 
 @media (min-width: 641px) {
-  .drawer { display: none; }
+  .drawer {
+    display: none;
+  }
 }

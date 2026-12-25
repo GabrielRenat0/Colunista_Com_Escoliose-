@@ -11,10 +11,14 @@ export default function NotFound({
 
   return (
     <div className={`container ${styles.page}`}>
-      <p className={styles.code} aria-hidden="true">404</p>
+      <p className={styles.code} aria-hidden="true">
+        404
+      </p>
       <h1 className={styles.title}>{title}</h1>
       <p className={styles.text}>{message}</p>
-      <Link to="/" className="btn btn-primary">← Voltar para a Home</Link>
+      <Link to="/" className="btn btn-primary">
+        ← Voltar para a Home
+      </Link>
     </div>
   );
 }

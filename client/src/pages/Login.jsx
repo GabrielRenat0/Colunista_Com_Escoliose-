@@ -9,14 +9,14 @@ import styles from './Auth.module.css';
 export default function Login() {
   usePageTitle('Entrar');
   const { login } = useAuth();
-  const navigate  = useNavigate();
-  const location  = useLocation();
-  const [form, setForm]     = useState({ email: '', password: '' });
-  const [error, setError]   = useState('');
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [form, setForm] = useState({ email: '', password: '' });
+  const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
   function handleChange(e) {
-    setForm(f => ({ ...f, [e.target.name]: e.target.value }));
+    setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
   }
 
   async function handleSubmit(e) {
@@ -39,7 +39,11 @@ export default function Login() {
         <h1 className={styles.title}>⚡ Entrar</h1>
         <p className={styles.sub}>Acesse sua conta para publicar e gerenciar posts</p>
 
-        {error && <div className="alert alert-error" role="alert">{error}</div>}
+        {error && (
+          <div className="alert alert-error" role="alert">
+            {error}
+          </div>
+        )}
 
         <form onSubmit={handleSubmit} className={styles.form}>
           <div className="form-group">
@@ -78,7 +82,10 @@ export default function Login() {
 
         <p className={styles.footer}>
           {/* Leva junto a página de origem, para o cadastro também voltar para ela */}
-          Não tem conta? <Link to="/register" state={location.state}>Cadastre-se</Link>
+          Não tem conta?{' '}
+          <Link to="/register" state={location.state}>
+            Cadastre-se
+          </Link>
         </p>
       </div>
     </div>

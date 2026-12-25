@@ -6,7 +6,10 @@
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: 12px;
-  transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s,
+    border-color 0.2s;
 }
 
 .card:hover {
@@ -29,7 +32,9 @@
   transition: transform 0.3s;
 }
 
-.card:hover .img { transform: scale(1.04); }
+.card:hover .img {
+  transform: scale(1.04);
+}
 
 .body {
   flex: 1;
@@ -39,9 +44,16 @@
   padding: 1.25rem;
 }
 
-.meta { display: flex; align-items: center; gap: 0.75rem; }
+.meta {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
 
-.date { font-size: 0.8rem; color: var(--muted); }
+.date {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
 
 .title {
   font-family: var(--font-display);
@@ -51,7 +63,10 @@
   overflow-wrap: break-word;
 }
 
-.titleLink { color: var(--white); transition: color 0.2s; }
+.titleLink {
+  color: var(--white);
+  transition: color 0.2s;
+}
 
 /* Estende a área clicável do link para o card inteiro */
 .titleLink::after {
@@ -61,11 +76,18 @@
   border-radius: 12px;
 }
 
-.card:hover .titleLink { color: var(--accent); }
+.card:hover .titleLink {
+  color: var(--accent);
+}
 
 /* O foco aparece no card inteiro, por dentro da borda */
-.titleLink:focus-visible { outline: none; }
-.titleLink:focus-visible::after { outline: 2px solid var(--accent); outline-offset: -2px; }
+.titleLink:focus-visible {
+  outline: none;
+}
+.titleLink:focus-visible::after {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
 
 .excerpt {
   flex: 1;
@@ -82,7 +104,10 @@
   margin-top: auto;
 }
 
-.author { font-size: 0.8rem; color: #666; }
+.author {
+  font-size: 0.8rem;
+  color: #666;
+}
 
 .readMore {
   font-size: 0.85rem;
@@ -91,4 +116,6 @@
   transition: color 0.2s;
 }
 
-.card:hover .readMore { color: var(--accent2); }
+.card:hover .readMore {
+  color: var(--accent2);
+}

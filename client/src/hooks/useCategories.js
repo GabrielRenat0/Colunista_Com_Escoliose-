@@ -8,7 +8,8 @@ let request = null;
 
 function loadCategories() {
   if (!request) {
-    request = categoriesService.getAll()
+    request = categoriesService
+      .getAll()
       .then(({ data }) => data)
       .catch((err) => {
         request = null;
@@ -31,7 +32,9 @@ export default function useCategories() {
       .catch(() => {
         if (active) setState({ categories: null, error: true });
       });
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, []);
 
   return state;

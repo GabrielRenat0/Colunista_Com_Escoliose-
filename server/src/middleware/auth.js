@@ -26,7 +26,7 @@ async function authMiddleware(req, res, next) {
   try {
     const result = await pool.query(
       'SELECT id, name, email, role, created_at FROM users WHERE id = $1',
-      [payload.id]
+      [payload.id],
     );
     if (!result.rows[0]) {
       return res.status(401).json({ error: 'Usuário não encontrado' });

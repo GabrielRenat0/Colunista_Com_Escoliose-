@@ -37,17 +37,27 @@ function App() {
           <main className="app-main">
             <PageErrorBoundary>
               <Routes>
-                <Route path="/"               element={<Home />} />
-                <Route path="/posts/:id"      element={<PostDetail />} />
-                <Route path="/posts/:id/edit" element={
-                  <PrivateRoute><EditPost /></PrivateRoute>
-                } />
-                <Route path="/login"          element={<Login />} />
-                <Route path="/register"       element={<Register />} />
-                <Route path="/new-post"       element={
-                  <PrivateRoute><NewPost /></PrivateRoute>
-                } />
-                <Route path="*"               element={<NotFound />} />
+                <Route path="/" element={<Home />} />
+                <Route path="/posts/:id" element={<PostDetail />} />
+                <Route
+                  path="/posts/:id/edit"
+                  element={
+                    <PrivateRoute>
+                      <EditPost />
+                    </PrivateRoute>
+                  }
+                />
+                <Route path="/login" element={<Login />} />
+                <Route path="/register" element={<Register />} />
+                <Route
+                  path="/new-post"
+                  element={
+                    <PrivateRoute>
+                      <NewPost />
+                    </PrivateRoute>
+                  }
+                />
+                <Route path="*" element={<NotFound />} />
               </Routes>
             </PageErrorBoundary>
           </main>

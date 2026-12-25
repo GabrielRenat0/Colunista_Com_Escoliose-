@@ -18,7 +18,11 @@ const logger = {
 
 // Aplica (up) as pendentes ou desfaz (down) a última. Devolve as migrations
 // que rodaram. Usada pelo "npm run migrate" e pelos testes.
-async function runMigrations({ direction = 'up', config = connectionConfig({ direct: true }), log = logger } = {}) {
+async function runMigrations({
+  direction = 'up',
+  config = connectionConfig({ direct: true }),
+  log = logger,
+} = {}) {
   // O node-pg-migrate só é publicado como módulo ES, daí o import().
   const { runner } = await import('node-pg-migrate');
 

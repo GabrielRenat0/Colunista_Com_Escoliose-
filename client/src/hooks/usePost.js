@@ -11,7 +11,8 @@ export default function usePost(id) {
   useEffect(() => {
     let active = true; // ignora a resposta de um id antigo
     setState({ status: 'loading', post: null });
-    postsService.getById(id)
+    postsService
+      .getById(id)
       .then(({ data }) => {
         if (active) setState({ status: 'ok', post: data });
       })
@@ -20,7 +21,9 @@ export default function usePost(id) {
         const status = err.response?.status === 404 ? 'notfound' : 'error';
         setState({ status, post: null });
       });
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, [id, attempt]);
 
   const retry = useCallback(() => setAttempt((n) => n + 1), []);

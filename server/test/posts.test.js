@@ -108,16 +108,13 @@ describe('GET /api/posts/:id', () => {
 describe('POST /api/posts', () => {
   it('cria o post no nome de quem está logado, sem espaços nas pontas', async () => {
     const { user, token } = await createUser();
-    const res = await api()
-      .post('/api/posts')
-      .set(bearer(token))
-      .send({
-        title: '  Título  ',
-        content: ' Texto ',
-        category: 'MMA',
-        image_url: 'https://exemplo.com/a.png',
-        author_id: 999,
-      });
+    const res = await api().post('/api/posts').set(bearer(token)).send({
+      title: '  Título  ',
+      content: ' Texto ',
+      category: 'MMA',
+      image_url: 'https://exemplo.com/a.png',
+      author_id: 999,
+    });
 
     expect(res.status).toBe(201);
     expect(res.body).toMatchObject({

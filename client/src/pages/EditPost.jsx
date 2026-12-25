@@ -18,7 +18,12 @@ export default function EditPost() {
 
   if (status === 'loading') return <Loading label="Carregando post..." />;
   if (status === 'notfound') {
-    return <NotFound title="Post não encontrado" message="Ele pode ter sido apagado, ou o link está errado." />;
+    return (
+      <NotFound
+        title="Post não encontrado"
+        message="Ele pode ter sido apagado, ou o link está errado."
+      />
+    );
   }
   if (status === 'error') {
     return (
@@ -35,7 +40,9 @@ export default function EditPost() {
       <div className={`container ${styles.page}`}>
         <h1 className={styles.title}>Sem permissão</h1>
         <p className={styles.sub}>Só quem escreveu o post (ou um admin) pode editá-lo.</p>
-        <Link to={`/posts/${post.id}`} className="btn btn-outline">← Voltar para o post</Link>
+        <Link to={`/posts/${post.id}`} className="btn btn-outline">
+          ← Voltar para o post
+        </Link>
       </div>
     );
   }

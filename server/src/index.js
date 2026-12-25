@@ -17,7 +17,8 @@ const PORT = process.env.PORT || 5000;
 
 const server = app.listen(PORT, () => {
   console.log(`✅ Servidor rodando em http://localhost:${PORT}`);
-  pool.query('SELECT 1')
+  pool
+    .query('SELECT 1')
     .then(() => console.log('🗄️  Banco de dados conectado'))
     .catch((err) => console.error('❌ Banco de dados indisponível na subida:', err.message));
 });
@@ -35,7 +36,8 @@ function shutdown(signal) {
   setTimeout(() => process.exit(1), 10_000).unref();
 
   server.close(() => {
-    pool.end()
+    pool
+      .end()
       .catch((err) => console.error('❌ Erro ao fechar o pool:', err.message))
       .finally(() => process.exit(0));
   });

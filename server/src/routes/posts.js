@@ -1,7 +1,11 @@
 const express = require('express');
 const router = express.Router();
 const {
-  getPosts, getPostById, createPost, updatePost, deletePost
+  getPosts,
+  getPostById,
+  createPost,
+  updatePost,
+  deletePost,
 } = require('../controllers/postsController');
 const { authMiddleware } = require('../middleware/auth');
 

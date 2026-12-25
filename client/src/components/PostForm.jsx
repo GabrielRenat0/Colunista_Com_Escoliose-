@@ -21,7 +21,14 @@ function toText(value) {
 //   onSubmit: recebe os campos, grava e devolve o id do post. Na edição,
 //             recebe só os campos que mudaram, para um post antigo (salvo
 //             antes das regras de validação atuais) continuar editável.
-export default function PostForm({ post, onSubmit, submitLabel, busyLabel, successMessage, cancelTo }) {
+export default function PostForm({
+  post,
+  onSubmit,
+  submitLabel,
+  busyLabel,
+  successMessage,
+  cancelTo,
+}) {
   const navigate = useNavigate();
   const isEdit = Boolean(post);
 
@@ -93,7 +100,9 @@ export default function PostForm({ post, onSubmit, submitLabel, busyLabel, succe
     } catch (err) {
       sending.current = false;
       if (!mounted.current) return;
-      setError(err.response?.data?.error || (isEdit ? 'Erro ao salvar o post.' : 'Erro ao publicar post.'));
+      setError(
+        err.response?.data?.error || (isEdit ? 'Erro ao salvar o post.' : 'Erro ao publicar post.'),
+      );
       setStatus('idle');
     }
   }
@@ -103,29 +112,48 @@ export default function PostForm({ post, onSubmit, submitLabel, busyLabel, succe
 
   return (
     <>
-      {error && <div className="alert alert-error" role="alert">{error}</div>}
-      {status === 'done' && <div className="alert alert-success" role="status">{successMessage}</div>}
+      {error && (
+        <div className="alert alert-error" role="alert">
+          {error}
+        </div>
+      )}
+      {status === 'done' && (
+        <div className="alert alert-success" role="status">
+          {successMessage}
+        </div>
+      )}
 
       <form onSubmit={handleSubmit} className={styles.form}>
         <div className="form-group">
           <label htmlFor="post-title">Título *</label>
           <input
-            id="post-title" type="text" name="title"
+            id="post-title"
+            type="text"
+            name="title"
             placeholder="Ex: Brasil vence a Copa do Mundo!"
-            value={form.title} onChange={handleChange} required maxLength={255}
+            value={form.title}
+            onChange={handleChange}
+            required
+            maxLength={255}
           />
         </div>
 
         <div className="form-group">
           <label htmlFor="post-category">Categoria</label>
           <select
-            id="post-category" name="category"
-            value={selectedCategory} onChange={handleChange}
+            id="post-category"
+            name="category"
+            value={selectedCategory}
+            onChange={handleChange}
             disabled={options.length === 0}
             aria-describedby={categoriesError ? 'post-category-hint' : undefined}
           >
             {options.length === 0 && <option value="">Carregando...</option>}
-            {options.map((c) => <option key={c.name} value={c.name}>{c.name}</option>)}
+            {options.map((c) => (
+              <option key={c.name} value={c.name}>
+                {c.name}
+              </option>
+            ))}
           </select>
           {categoriesError && (
             <small id="post-category-hint" className={styles.hint}>
@@ -139,15 +167,20 @@ export default function PostForm({ post, onSubmit, submitLabel, busyLabel, succe
         <div className="form-group">
           <label htmlFor="post-image">URL da Imagem (opcional)</label>
           <input
-            id="post-image" type="url" name="image_url"
+            id="post-image"
+            type="url"
+            name="image_url"
             placeholder="https://exemplo.com/imagem.jpg"
-            value={form.image_url} onChange={handleChange} maxLength={500}
+            value={form.image_url}
+            onChange={handleChange}
+            maxLength={500}
           />
         </div>
 
         {showPreview && (
           <img
-            src={form.image_url} alt="Prévia da imagem"
+            src={form.image_url}
+            alt="Prévia da imagem"
             className={styles.preview}
             onError={() => setFailedPreview(form.image_url)}
           />
@@ -156,16 +189,21 @@ export default function PostForm({ post, onSubmit, submitLabel, busyLabel, succe
         <div className="form-group">
           <label htmlFor="post-content">Conteúdo *</label>
           <textarea
-            id="post-content" name="content"
+            id="post-content"
+            name="content"
             placeholder="Escreva o conteúdo do post aqui..."
-            value={form.content} onChange={handleChange}
-            required className={styles.content}
+            value={form.content}
+            onChange={handleChange}
+            required
+            className={styles.content}
           />
         </div>
 
         <div>
           <div className={styles.actions}>
-            <Link to={cancelTo} className="btn btn-outline">Cancelar</Link>
+            <Link to={cancelTo} className="btn btn-outline">
+              Cancelar
+            </Link>
             <button
               type="submit"
               className={`btn btn-primary ${styles.submit}`}

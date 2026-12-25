@@ -30,15 +30,18 @@ sports-blog/
 ## 🚀 Como rodar localmente
 
 ### 1. Pré-requisitos
+
 - Node.js 20.19+ ou 22.12+ (exigido pelo Vite); o deploy usa o 24
 - PostgreSQL 14+
 
 ### 2. Instalar dependências
+
 ```bash
 npm run install:all
 ```
 
 ### 3. Configurar variáveis de ambiente
+
 ```bash
 # O backend lê server/.env e também usa o .env.local da raiz como fallback.
 # Para usar o banco Neon, mantenha DATABASE_URL no .env.local ou adicione-a ao server/.env.
@@ -56,6 +59,7 @@ TRUST_PROXY=1                      # proxies na frente da API; define o IP usado
 ```
 
 ### 4. Configurar banco de dados
+
 ```bash
 # Criar banco no PostgreSQL (só se usar Postgres local em vez do Neon)
 createdb sports_blog
@@ -70,16 +74,20 @@ npm run seed
 ```
 
 #### Mudanças no banco
+
 Toda mudança no schema vira um arquivo SQL novo em `server/migrations`, com uma seção `-- Up Migration` (aplicar) e outra `-- Down Migration` (desfazer):
+
 ```bash
 cd server
 npm run migrate:create -- nome-da-mudanca   # cria o arquivo
 npm run migrate                             # aplica as pendentes, numa transação só
 npm run migrate:down                        # desfaz a última (a inicial não pode ser desfeita)
 ```
+
 Não edite uma migration que já rodou em produção: crie outra. O comando sempre mostra em qual banco vai rodar; confira antes.
 
 ### 5. Rodar o projeto
+
 ```bash
 npm run dev
 ```

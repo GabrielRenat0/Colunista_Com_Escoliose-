@@ -4,7 +4,7 @@ const pool = require('../config/db');
 async function getCategories(req, res) {
   try {
     const { rows } = await pool.query(
-      'SELECT id, name, slug FROM categories ORDER BY position, name'
+      'SELECT id, name, slug FROM categories ORDER BY position, name',
     );
     // A lista muda pouco: o navegador pode reaproveitar a resposta por 5 minutos.
     res.set('Cache-Control', 'public, max-age=300');
