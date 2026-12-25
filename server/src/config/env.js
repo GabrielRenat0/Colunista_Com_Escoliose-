@@ -8,9 +8,11 @@ const dotenv = require('dotenv');
 // TEST_DATABASE_URL (ver server/test/env.js), para um teste nunca cair no
 // banco de desenvolvimento ou no de produção.
 if (process.env.NODE_ENV !== 'test') {
-  dotenv.config({ path: path.resolve(__dirname, '../../.env') });
+  // quiet: o dotenv 17+ imprime um aviso a cada arquivo carregado.
+  dotenv.config({ path: path.resolve(__dirname, '../../.env'), quiet: true });
   dotenv.config({
     path: path.resolve(__dirname, '../../../.env.local'),
     override: false,
+    quiet: true,
   });
 }
