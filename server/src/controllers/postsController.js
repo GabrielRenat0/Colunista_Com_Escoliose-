@@ -110,10 +110,12 @@ async function getPostById(req, res) {
 
 // ── POST /api/posts ───────────────────────────────────────────
 async function createPost(req, res) {
-  const title = clean(req.body.title);
-  const content = clean(req.body.content);
-  const category = clean(req.body.category) || 'Geral';
-  const image_url = clean(req.body.image_url) || null;
+  // Sem corpo JSON, o Express 5 deixa req.body undefined (o 4 dava {}).
+  const body = req.body ?? {};
+  const title = clean(body.title);
+  const content = clean(body.content);
+  const category = clean(body.category) || 'Geral';
+  const image_url = clean(body.image_url) || null;
 
   if (typeof title !== 'string' || !title || typeof content !== 'string' || !content) {
     return res.status(400).json({ error: 'Título e conteúdo são obrigatórios' });
@@ -150,7 +152,7 @@ async function updatePost(req, res) {
   if (!id) {
     return res.status(404).json({ error: 'Post não encontrado' });
   }
-  const body = req.body || {};
+  const body = req.body ?? {};
 
   try {
     // Verificar se o post existe e pertence ao usuário

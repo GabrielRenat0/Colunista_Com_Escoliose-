@@ -10,9 +10,11 @@ function normalizeEmail(email) {
 
 // ── POST /api/auth/register ───────────────────────────────────
 async function register(req, res) {
-  const name = typeof req.body.name === 'string' ? req.body.name.trim() : '';
-  const email = normalizeEmail(req.body.email);
-  const { password } = req.body;
+  // Sem corpo JSON, o Express 5 deixa req.body undefined (o 4 dava {}).
+  const body = req.body ?? {};
+  const name = typeof body.name === 'string' ? body.name.trim() : '';
+  const email = normalizeEmail(body.email);
+  const { password } = body;
 
   if (!name || !email || !password) {
     return res.status(400).json({ error: 'Todos os campos são obrigatórios' });
@@ -50,8 +52,9 @@ async function register(req, res) {
 
 // ── POST /api/auth/login ──────────────────────────────────────
 async function login(req, res) {
-  const email = normalizeEmail(req.body.email);
-  const { password } = req.body;
+  const body = req.body ?? {};
+  const email = normalizeEmail(body.email);
+  const { password } = body;
 
   if (!email || !password || typeof password !== 'string') {
     return res.status(400).json({ error: 'E-mail e senha são obrigatórios' });
