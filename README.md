@@ -15,16 +15,20 @@ sports-blog/
 │       ├── hooks/        # Categorias, post e título da página
 │       ├── context/      # AuthContext (JWT)
 │       ├── services/     # Chamadas à API
-│       └── utils/        # Funções auxiliares
+│       ├── utils/        # Funções auxiliares
+│       └── test/         # Configuração dos testes (os testes ficam ao lado de cada arquivo)
 ├── server/          # Back-end Node.js/Express
 │   ├── migrations/       # Mudanças no banco, em SQL (node-pg-migrate)
+│   ├── test/             # Testes da API (Vitest + supertest)
 │   └── src/
+│       ├── app.js        # O app Express (o index.js liga o servidor)
 │       ├── routes/       # Rotas da API
 │       ├── controllers/  # Lógica das rotas
 │       ├── middleware/   # Auth JWT, etc.
-│       ├── models/       # Queries SQL
-│       └── config/       # DB, env
-└── package.json     # Scripts do monorepo
+│       ├── utils/        # Validação dos dados
+│       └── config/       # DB, env, migrations, seed
+├── .github/workflows/    # CI (GitHub Actions)
+└── package.json     # Scripts do monorepo, ESLint e Prettier
 ```
 
 ## 🚀 Como rodar localmente
@@ -94,3 +98,27 @@ npm run dev
 
 - Frontend: http://localhost:3000
 - Backend API: http://localhost:5000
+
+## ✅ Testes e qualidade
+
+```bash
+npm run lint           # ESLint no client e no server
+npm run format         # formata tudo com o Prettier (format:check só confere)
+npm test               # testes do server e do client
+```
+
+Dentro de `server/` ou `client/`, `npm test` roda só os testes daquela parte e `npm run test:watch` repete a cada mudança.
+
+### Banco dos testes do server
+
+Os testes do server rodam contra um Postgres de verdade e **apagam os usuários e posts dele a cada teste**. Por isso usam um banco só deles, definido em `TEST_DATABASE_URL` (no terminal ou no `server/.env`), e se recusam a rodar se o nome do banco não terminar em `_test`. Fora essa variável, nada é lido dos arquivos `.env` durante os testes, para eles nunca caírem no banco de desenvolvimento ou no de produção. As migrations são aplicadas sozinhas antes de começar.
+
+- **Postgres local:** `createdb colunista_test` e
+  `TEST_DATABASE_URL=postgres://usuario:senha@localhost:5432/colunista_test?sslmode=disable`
+- **Neon:** crie um banco `colunista_test` no branch de desenvolvimento (nunca no de produção) e use a connection string dele.
+
+Os testes do client não precisam de banco nem da API: as respostas são simuladas.
+
+### CI
+
+O GitHub Actions (`.github/workflows/ci.yml`) roda o lint, a checagem de formatação, os testes (com um Postgres 18 próprio) e o build do client em cada pull request e em cada push na `main`.
