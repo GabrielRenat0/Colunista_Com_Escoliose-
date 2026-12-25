@@ -45,6 +45,12 @@ describe('erros', () => {
     expect(res.body).toEqual({ error: 'Rota não encontrada' });
   });
 
+  it('URL com "%" inválido responde 400', async () => {
+    const res = await api().get('/api/posts/%E0%A4%A');
+    expect(res.status).toBe(400);
+    expect(res.body).toEqual({ error: 'Requisição inválida' });
+  });
+
   it('JSON malformado responde 400, sem detalhes internos', async () => {
     const res = await api()
       .post('/api/auth/login')

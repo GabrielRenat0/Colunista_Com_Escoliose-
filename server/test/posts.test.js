@@ -286,3 +286,31 @@ describe('DELETE /api/posts/:id', () => {
     expect((await api().delete('/api/posts/999').set(bearer(token))).status).toBe(404);
   });
 });
+
+describe('requisições fora do padrão', () => {
+  it('criar post sem corpo responde 400; editar sem corpo não muda nada', async () => {
+    const { user, token } = await createUser();
+    const create = await api().post('/api/posts').set(bearer(token));
+    expect(create.status).toBe(400);
+    expect(create.body.error).toBe('Título e conteúdo são obrigatórios');
+
+    const post = await createPost(user.id, { title: 'Intacto' });
+    const update = await api().put(`/api/posts/${post.id}`).set(bearer(token));
+    expect(update.status).toBe(200);
+    expect(update.body.title).toBe('Intacto');
+  });
+
+  it('parâmetros repetidos ou com colchetes na URL são ignorados', async () => {
+    const { user } = await createUser();
+    await createPost(user.id, { title: 'Luta', category: 'MMA' });
+    await createPost(user.id, { title: 'Gol', category: 'Futebol' });
+
+    const repeated = await api().get('/api/posts?category=MMA&category=Futebol');
+    expect(repeated.status).toBe(200);
+    expect(repeated.body.posts).toHaveLength(2); // sem filtro
+
+    const brackets = await api().get('/api/posts?page[x]=2&limit[y]=1');
+    expect(brackets.status).toBe(200);
+    expect(brackets.body.pagination).toMatchObject({ page: 1, limit: 10 });
+  });
+});
